@@ -101,14 +101,15 @@ export function getProjectRoot(startDir = currentDir) {
 }
 
 __dirname = getProjectRoot()
+/*
+*/
 
-
-/* 
 const mongoClient = new MongoClient("mongodb+srv://timvekacomms_db_user:o7OXWPQx2XwbV8Vc@mainbrainrepo.vkyxsjs.mongodb.net", { monitorCommands: true });
 mongoClient.connect()// Enable command monitoring for debugging
-*/
+/* 
 const mongoClient = new MongoClient(uri, { monitorCommands: true });
 mongoClient.connect()// Enable command monitoring for debugging
+*/
 
 
 import express from 'express'
