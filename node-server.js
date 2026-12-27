@@ -4381,9 +4381,9 @@ setInterval(async()=>{
 		p1.forEach((transaction)=>{			
 			pendingDisbursements.push(transaction)
 		})
-		let s2 = processCashDisbursals.successful
-		let p2 = processCashDisbursals.pending
-		let u2 = processCashDisbursals.unsuccessful
+		let s2 = processMomoDisbursals.successful
+		let p2 = processMomoDisbursals.pending
+		let u2 = processMomoDisbursals.unsuccessful
 		s2.forEach((transaction)=>{			
 			disbursements.push(transaction)
 		})
