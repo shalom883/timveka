@@ -4362,7 +4362,7 @@ setInterval(async()=>{
 		
 		//handle left overs 
 		
-		let getDisbursementRecord = await mongoClient.db("RewiredBeats").collection("MainData").findOne({"name":"disbursment-record"})
+		let getDisbursementRecord = await mongoClient.db("RewiredBeats").collection("MainData").findOne({"name":"disbursals-record"})
 		let getFailedDisbursementsRecord = await mongoClient.db("RewiredBeats").collection("MainData").findOne({"name":"failed-disbursements-record"})
 		let getPendingDisbursementsRecord = await mongoClient.db("RewiredBeats").collection("MainData").findOne({"name":"pending-disbursements-record"})
 		let disbursements = getDisbursementRecord.body 
