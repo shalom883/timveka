@@ -4393,7 +4393,7 @@ setInterval(async()=>{
 		p2.forEach((transaction)=>{			
 			pendingDisbursements.push(transaction)
 		})
-		await mongoClient.db("RewiredBeats").collection("MainData").updateOne({"name":"disbursment-record"},{$set:{"body":disbursements}})
+		await mongoClient.db("RewiredBeats").collection("MainData").updateOne({"name":"disbursals-record"},{$set:{"body":disbursements}})
 		await mongoClient.db("RewiredBeats").collection("MainData").updateOne({"name":"failed-disbursements-record"},{$set:{"body":failedDisbursements}})
 		await mongoClient.db("RewiredBeats").collection("MainData").updateOne({"name":"pending-disbursements-record"},{$set:{"body":pendingDisbursements}})
 	}
