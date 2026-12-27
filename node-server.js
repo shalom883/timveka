@@ -2,7 +2,7 @@ import NodeID3 from 'node-id3'
 import path from 'path'
 import { fileURLToPath } from 'url'
 const __filename = fileURLToPath(import.meta.url)
-//const __dirname = "/var/data/"
+const __dirname = "/var/data/"
 import http from 'http'
 const bodyparser = import("body-parser")
 const mv = import("mv")
@@ -82,6 +82,7 @@ async function compressUploadedVideo(uploadedFile, finalOutputPath) {
 }
 
 
+/*
 let __dirname;
 // 1. Safely emulate __dirname depending on your module system
 const currentDir = typeof __dirname !== 'undefined' 
@@ -101,7 +102,6 @@ export function getProjectRoot(startDir = currentDir) {
 }
 
 __dirname = getProjectRoot()
-/*
 */
 
 const mongoClient = new MongoClient("mongodb+srv://timvekacomms_db_user:o7OXWPQx2XwbV8Vc@mainbrainrepo.vkyxsjs.mongodb.net", { monitorCommands: true });
