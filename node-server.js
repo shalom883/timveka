@@ -2,7 +2,7 @@ import NodeID3 from 'node-id3'
 import path from 'path'
 import { fileURLToPath } from 'url'
 const __filename = fileURLToPath(import.meta.url)
-const __dirname = "/var/data/"
+//const __dirname = "/var/data/"
 import http from 'http'
 const bodyparser = import("body-parser")
 const mv = import("mv")
@@ -82,7 +82,7 @@ async function compressUploadedVideo(uploadedFile, finalOutputPath) {
 }
 
 
-/*
+
 let __dirname;
 // 1. Safely emulate __dirname depending on your module system
 const currentDir = typeof __dirname !== 'undefined' 
@@ -102,14 +102,14 @@ export function getProjectRoot(startDir = currentDir) {
 }
 
 __dirname = getProjectRoot()
-*/
 
+
+/* 
 const mongoClient = new MongoClient("mongodb+srv://timvekacomms_db_user:o7OXWPQx2XwbV8Vc@mainbrainrepo.vkyxsjs.mongodb.net", { monitorCommands: true });
 mongoClient.connect()// Enable command monitoring for debugging
-/* 
+*/
 const mongoClient = new MongoClient(uri, { monitorCommands: true });
 mongoClient.connect()// Enable command monitoring for debugging
-*/
 
 
 import express from 'express'
@@ -425,8 +425,12 @@ async function getRates() {
 }
 
 
-function convertCurrency(to,from,value){
+async function convertCurrency(to,from,value){
 	let output = null 
+	
+	let getRates = await mongoClient.db("RewiredBeats").collection("MainData").findOne({"name":"exchange-rates"})
+	
+	onboardRates = getRates.body
 	
 	//Convert back to dollars 
 	
@@ -440,7 +444,7 @@ function convertCurrency(to,from,value){
 	
 	let rate = targetRateTwo.rate
 	
-	output = backToDollars*rate
+	output = Math.round(backToDollars*rate)
 	
 	return output 
 }
@@ -1348,11 +1352,14 @@ app.post("/convert-currency-rates", async(request,response)=>{
 		let from = data.from 
 		let value = data.value 
 		
-		let conversion = convertCurrency(to,from,value)
+		let conversion = await convertCurrency(to,from,value)
+		
+		console.log(conversion)
 		
 		response.send(JSON.stringify({"status":"success","value":conversion}))
 		
-	}catch{
+	}catch(error){
+		console.log(error)
 		response.send(JSON.stringify({"status":"server-error"}))
 	}
 })
@@ -4257,7 +4264,7 @@ app.post("/get-top-tracks", async(request,response)=>{
 			response.send(JSON.stringify({"status":"success","data":process}))
 			
 		}else{
-			response.send(JSON.stringify({"status":"success","data":tracks}))
+			response.send(JSON.stringify({"status":"no-data"}))
 		}
 		
 	}catch(error){
@@ -4277,15 +4284,18 @@ app.get("/get-free-beats",async(request,response)=>{
 		let freeBeats = []
 		
 		tracks.forEach((track)=>{
-			if(track.beat == false){
+			if(track.freeBeat == true){
 				freeBeats.push(track)
 			}
 		})
-		
-		let process = await ProcessUserTopPlays(freeBeats,playLogs)
-		
-		response.send(JSON.stringify({"status":"success","data":process}))
-		
+		if(freeBeats.length > 0){			
+			let process = await ProcessUserTopPlays(freeBeats,playLogs)
+			
+			response.send(JSON.stringify({"status":"success","data":process}))
+			
+		}else{
+			response.send(JSON.stringify({"status":"no-data"}))
+		}
 	}catch(error){
 		console.log(error)
 		response.send(JSON.stringify({"status":"server-error"}))
@@ -4309,6 +4319,19 @@ app.post("/update-track-downloads-data", async(request,response)=>{
 	}
 })
 
+app.get("/get-single-track-data/:id", async(request,response)=>{
+	try{
+		let getTracks = await mongoClient.db("RewiredBeats").collection("MainData").findOne({"name":"track-data"})
+		let tracks = getTracks.body 
+		let track = tracks.find((tracks)=>{
+			return tracks.id === request.params.id
+		})
+		response.send(JSON.stringify({"status":"success","data":track}))
+	}catch(error){
+		console.log(error)
+		response.send(JSON.stringify({"status":"server-error"}))
+	}
+})
 
 app.get('/healthz', (req, res) => {
     res.status(200).send('OK');

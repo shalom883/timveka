@@ -109,6 +109,7 @@ let tcAgreed = false
 let proceedToProducerPack = false
 let currentPaymentRequest = null
 let selectedTrack = null
+let selectedListingObject = null
 let selectedEvent = null
 let selectedOrder = null
 let eventSaleMode = false
@@ -174,6 +175,11 @@ const socket = window.location.hostname === "localhost"
 
 
 const deleteSingleTrack = document.getElementById("deleteSingleTrack")
+const downloadSingleTrack = document.getElementById("downloadSingleTrack")
+const adjustSingleTrack = document.getElementById("adjustSingleTrack")
+const boostSingleTrack = document.getElementById("boostSingleTrack")
+
+
 
 const tsSwitch = document.getElementById("tsSwitch")
 const tsIndicator = document.getElementById("tsIndicator")
@@ -183,6 +189,7 @@ const withdrawalInputWindow = document.getElementById("withdrawalInputWindow")
 const changePaymentDetailsWindow = document.getElementById("changePaymentDetailsWindow")
 const byPassCodeInputWindow = document.getElementById("byPassCodeInputWindow")
 const closeMainMenuBtn = document.getElementById("closeMainMenu")
+const closeMainMenuBtn2 = document.getElementById("closeMainMenu2")
 
 const startEventVideo = document.getElementById("startEventVideo")
 const eventVideoDsp = document.getElementById("eventVideoDsp")
@@ -275,6 +282,7 @@ const paymentWindow = document.getElementById("paymentWindow")
 const paymentSelectorSection = document.getElementById("paymentSelectorSection")
 const paymentDetailsSection = document.getElementById("paymentDetailsSection")
 const amountDueValue = document.getElementById("amountDueValue")
+const amountDueHeader = document.getElementById("amountDueHeader")
 const transactionNarration = document.getElementById("transactionNarration")
 const extraDetailsSection = document.getElementById("extraDetailsSection")
 const walletInputSection = document.getElementById("walletInputSection")
@@ -607,10 +615,12 @@ const addNewBeat3 = document.getElementById("addNewTrackBtnx")
 const addNewBeatText3 = document.getElementById("addNewTrackTextx")
 
 const producersBeatList = document.getElementById("cbl2")
+const producersFreeBeatList = document.getElementById("cbl2free")
 const producersTrackList = document.getElementById("cbldf")
 const producersSalesList = document.getElementById("cbldf")
 const noProducersTracks = document.getElementById("cblnr2")
 const noProducersBeats = document.getElementById("cblnr3")
+const noFreeProducersBeats = document.getElementById("cblnr3x")
 const noProducersSales = document.getElementById("cblnr1")
 const producerTracksOldestNewestDropDown = document.getElementById("oldestNewestDropDown3")
 const producerTracksOldestNewestText = document.getElementById("oldestNewestText3")
@@ -1371,7 +1381,7 @@ function runProducerOrderFileInput(){
 }
 
 xFileInputIns.addEventListener("change",()=>{
-	fileNameDspText.innerHTML = xFileInputIns.files[0].name
+	fileNameDspText.textContent = xFileInputIns.files[0].name
 })
 
 function switchWithdrawElements(mode,set){
@@ -1480,7 +1490,7 @@ function swapText(textView,newText){
 	textView.style.opacity = "0"
 	setTimeout(()=>{
 		//change Text
-		textView.innerHTML = newText
+		textView.textContent = newText
 		setTimeout(()=>{
 			textView.style.opacity = "1"
 		},20)
@@ -1533,7 +1543,7 @@ let currentSelectedTracks = []
 function loadTrackSelectorList(tracks){
 	currentSelectorIds.length = 0
 	currentSelectedTracks.length = 0
-	mptsActualList.innerHTML = null
+	mptsActualList.textContent = null
 	let listContainer = document.createElement("div")
 	tracks.forEach(async(track)=>{
 		let container = document.createElement("div")
@@ -1576,10 +1586,10 @@ function loadTrackSelectorList(tracks){
 		trackIns.setAttribute("class","general-track-ins-header-2")
 		let trackVibes = document.createElement("p")
 		trackVibes.setAttribute("class","general-track-vibes-header-2")
-		trackTitle.innerHTML = track.title
-		producerName.innerHTML = track.producers 
-		trackIns.innerHTML = `${track.instruments}`
-		trackVibes.innerHTML = `${track.vibes}`
+		trackTitle.textContent = track.title
+		producerName.textContent = track.producers 
+		trackIns.textContent = `${track.instruments}`
+		trackVibes.textContent = `${track.vibes}`
 		detailsSection.appendChild(trackTitle)
 		detailsSection.appendChild(producerName)
 		detailsSection.appendChild(trackIns)
@@ -1589,12 +1599,12 @@ function loadTrackSelectorList(tracks){
 		container.appendChild(selector)
 		listContainer.appendChild(container)
 	})
-	mptsActualList.innerHTML = listContainer
+	mptsActualList.textContent = listContainer
 }
 
 function loadMTDSPTrackList(view,tracks){
 	
-	view.innerHTML = null
+	view.textContent = null
 	let listContainer = document.createElement("div")
 	tracks.forEach(async(track)=>{
 		let container = document.createElement("div")
@@ -1639,11 +1649,11 @@ function loadMTDSPTrackList(view,tracks){
 		trackIns.setAttribute("class","general-track-ins-header")
 		let trackVibes = document.createElement("p")
 		trackVibes.setAttribute("class","general-track-vibes-header")
-		trackTitle.innerHTML = track.title
-		trackRanking.innerHTML = track.rank
-		producerName.innerHTML = track.producers 
-		trackIns.innerHTML = `${track.instruments}`
-		trackVibes.innerHTML = `${track.vibes}`
+		trackTitle.textContent = track.title
+		trackRanking.textContent = track.rank
+		producerName.textContent = track.producers 
+		trackIns.textContent = `${track.instruments}`
+		trackVibes.textContent = `${track.vibes}`
 		detailsSection.appendChild(trackTitle)
 		detailsSection.appendChild(producerName)
 		detailsSection.appendChild(trackIns)
@@ -1653,7 +1663,7 @@ function loadMTDSPTrackList(view,tracks){
 		container.appendChild(selector)
 		listContainer.appendChild(container)
 	})
-	view.innerHTML = listContainer
+	view.textContent = listContainer
 }
 
 function evaluateTransactionClassification(transaction){
@@ -1692,7 +1702,7 @@ function evaluateTransactionClassification(transaction){
 }
 
 function loadTransactionsList(view,transactions){
-	view.innerHTML = null 
+	view.textContent = null 
 	let listContainer = document.createElement("div")
 	transactions.forEach(async(transaction)=>{
 		let container = document.createElement("div")
@@ -1728,23 +1738,23 @@ function loadTransactionsList(view,transactions){
 		let completionsStatus = document.createElement("p")
 		completionStatus.setAttribute("class","gto-transaction-comp-status")
 		
-		transactionId.innerHTML = transaction.id 
-		transactionDate.innerHTML = `${processDateString(transaction.date)}`
-		description.innerHTML = transaction.transaction.description 
+		transactionId.textContent = transaction.id 
+		transactionDate.textContent = `${processDateString(transaction.date)}`
+		description.textContent = transaction.transaction.description 
 		if(transaction.deposit == true){
-			transactionType.innerHTML = "DEPOSIT"
+			transactionType.textContent = "DEPOSIT"
 			transaction.style.border = "4px solid darkgreen"
 			transaction.style.color = "darkgreen"
 		}else{
-			transactionType.innerHTML = "WITHDRAWAL"
+			transactionType.textContent = "WITHDRAWAL"
 			transaction.style.border = "4px solid #be9047"
 			transaction.style.color = "	#be9047"
 		}
 		
-		priceValue.innerHTML = `${transaction.value} ${transaction.currency}`
-		completionStatus.innerHTML = transaction.completionStatus
+		priceValue.textContent = `${transaction.value} ${transaction.currency}`
+		completionStatus.textContent = transaction.completionStatus
 		
-		classValue.innerHTML = evaluateTransactionClassification(transaction.transaction)
+		classValue.textContent = evaluateTransactionClassification(transaction.transaction)
 		
 		topSection.appendChild(senderImage)
 		topSection.appendChild(cashTransLogo)
@@ -1763,7 +1773,7 @@ function loadTransactionsList(view,transactions){
 		listContainer.appendChild(container)
 		
 	})
-	view.innerHTML = listContainer
+	view.textContent = listContainer
 }
 
 function refreshYearsArray(transactions){
@@ -1840,13 +1850,15 @@ function refreshYearsArray(transactions){
 
 function loadRecieptDetailsList(items,view){
 	
-	view.innerHTML = null 
+	view.replaceChildren()
 	
 	let listContainer = document.createElement("div")
 	
 	for(var i=0; i< items.length; i++){
 		
 		let item = items[i]
+		
+		console.log(item)
 		
 		let container = document.createElement("div")
 		let itemName = document.createElement("p")
@@ -1861,9 +1873,9 @@ function loadRecieptDetailsList(items,view){
 		
 		//load text 
 		
-		itemName.innerHTML = item.name
-		itemDesc.innerHTML = item.description 
-		itemValue.innerHTML = `${item.value} ${item.currency}`
+		itemName.textContent = item.name
+		itemDesc.textContent = item.description 
+		itemValue.textContent = `${item.value} ${item.currency}`
 		
 		//assemble object
 		container.appendChild(itemName)
@@ -2260,26 +2272,26 @@ function loadTicketSale(){
 async function setEventPrice(level){
 	if(!userData){		
 		if(level == 0){
-			eventPriceText.innerHTML = `${selectedEvent.ticketPrices.vvip} ${selectedEvent.currency}`
+			eventPriceText.textContent = `${selectedEvent.ticketPrices.vvip} ${selectedEvent.currency}`
 		}
 		else if(level == 1){
-			eventPriceText.innerHTML = `${selectedEvent.ticketPrices.vip} ${selectedEvent.currency}`
+			eventPriceText.textContent = `${selectedEvent.ticketPrices.vip} ${selectedEvent.currency}`
 		}
 		else{
-			eventPriceText.innerHTML = `${selectedEvent.ticketPrices.ordinary} ${selectedEvent.currency}`
+			eventPriceText.textContent = `${selectedEvent.ticketPrices.ordinary} ${selectedEvent.currency}`
 		}
 	}else{
 		if(level == 0){
 			let conversion = await currencyConversion(userData.preferrecCurrency,selectedEvent.currency,selectedEvent.ticketPrices.vvip)
-			eventPriceText.innerHTML = `${conversion} ${userData.preferredCurrency}`
+			eventPriceText.textContent = `${conversion} ${userData.preferredCurrency}`
 		}
 		else if(level == 1){
 			let conversion = await currencyConversion(userData.preferrecCurrency,selectedEvent.currency,selectedEvent.ticketPrices.vip)
-			eventPriceText.innerHTML = `${conversion} ${userData.preferredCurrency}`
+			eventPriceText.textContent = `${conversion} ${userData.preferredCurrency}`
 		}
 		else{
 			let conversion = await currencyConversion(userData.preferrecCurrency,selectedEvent.currency,selectedEvent.ticketPrices.oridnary)
-			eventPriceText.innerHTML = `${conversion} ${userData.preferredCurrency}`
+			eventPriceText.textContent = `${conversion} ${userData.preferredCurrency}`
 		}
 	}
 }
@@ -2333,24 +2345,24 @@ function getVideoDuration(player) {
 async function prepareEventPage(){
 	ticketIndex = null
 	if(selectedEvent){
-		eventNameText.innerHTML = selectedEvent.name
-		eventDescriptionText.innerHTML = selectedEvent.description
-		eventLocationText.innerHTML = selectedEvent.location
-		eventPriceText.innerHTML = "Select Ticket"
+		eventNameText.textContent = selectedEvent.name
+		eventDescriptionText.textContent = selectedEvent.description
+		eventLocationText.textContent = selectedEvent.location
+		eventPriceText.textContent = "Select Ticket"
 	}else{
 		prevTrackEngaged = true 
 		nextTrackEngaged = true
 		loadEventsPlaylist()
 		selectedEvent = generalPlaylist[0]
-		eventNameText.innerHTML = selectedEvent.name
-		eventDescriptionText.innerHTML = selectedEvent.description
-		eventLocationText.innerHTML = selectedEvent.location
-		eventPriceText.innerHTML = "Select Ticket"
+		eventNameText.textContent = selectedEvent.name
+		eventDescriptionText.textContent = selectedEvent.description
+		eventLocationText.textContent = selectedEvent.location
+		eventPriceText.textContent = "Select Ticket"
 	}
 	
 	//Load event artwork 
 	
-	prodName.innerHTML = selectedEvent.name
+	prodName.textContent = selectedEvent.name
 	
 	let getEventThumb = await fetch("/get-event-thumbnail/"+selctedEvent.thumbnailId)
 	
@@ -2541,7 +2553,7 @@ async function evaluateEventStatus(event){
 }
 
 async function loadEventsList(events,view){
-	view.innerHTML = null
+	view.textContent = null
 	
 	let listContainer = document.createElement("div")
 	
@@ -2572,16 +2584,16 @@ async function loadEventsList(events,view){
 		eventStatus.setAttribute("class","xxt-confirmed-indicator-two")
 		
 		//set text 
-		eventName.innerHTML = event.title
-		eventId.innerHTML = event.id
-		eventDate.innerHTML = processDateString(event.date)
+		eventName.textContent = event.title
+		eventId.textContent = event.id
+		eventDate.textContent = processDateString(event.date)
 		let prices = event.ticketPrices
 		if(prices.vip == null && prices.vvip == null && prices.ordinary != null ){			
-			eventTicketLevel.innerHTML = "Ordinary"
+			eventTicketLevel.textContent = "Ordinary"
 		}else if(prices.vvip == null && prices.vip != null && prices.ordinary != null ){
-			eventTicketLevel.innerHTML = "VIP,Ordinary"
+			eventTicketLevel.textContent = "VIP,Ordinary"
 		}else{
-			eventTicketLevel.innerHTML = "VVIP,VIP,Ordinary"
+			eventTicketLevel.textContent = "VVIP,VIP,Ordinary"
 		}
 		if(await evaluateEventStatus(event) == true){			
 			eventStatus.innerHTML = "&nbsp;OPEN&nbsp;"
@@ -2624,23 +2636,23 @@ function openVibeSelector(page){
 	if(page == 0){
 		
 		selectedVibes.length = 0
-		insSelectHeader.innerHTML = "Select upto four vibes for your track"
+		insSelectHeader.textContent = "Select upto four vibes for your track"
 		instrumentsList.style.display = "none"
 		vibesList.style.display = "block"
 		vibeSelectorMode = 0
-		bubbleList.innerHTML = null
-		vibesSelectedSection.innerHTML = null
+		bubbleList.textContent = null
+		vibesSelectedSection.textContent = null
 		noVibe.style.display = "block"
 		
 	}else{
 		
 		selectedInstruments.length = 0
-		insSelectHeader.innerHTML = "Select upto four key instruments for your track"
+		insSelectHeader.textContent = "Select upto four key instruments for your track"
 		instrumentsList.style.display = "block"
 		vibesList.style.display = "none"
 		vibeSelectorMode = 1
-		bubbleList.innerHTML = null
-		instrumentsSelectedSection.innerHTML = null
+		bubbleList.textContent = null
+		instrumentsSelectedSection.textContent = null
 		noIns.style.display = "block"
 		
 	}
@@ -2677,7 +2689,7 @@ for(var i=0; i<vibeInsElements.length; i++){
 	
 	let element = vibeInsElements[i]
 	element.addEventListener("click",()=>{
-		let text = element.innerHTML 
+		let text = element.textContent 
 		if(vibeSelectorMode == 0){
 			if(selectedVibes.includes(text) == true){
 				let index = selectedVibes.indexOf(text)
@@ -2828,7 +2840,7 @@ async function searchGeneralPool(){
 				loadTracks(tracks,0,beatListSection,true)
 				closeLoader()
 				setTimeout(()=>{
-					resultIndicator.innerHTML = `Showing results for search: ${input}`
+					resultIndicator.textContent = `Showing results for search: ${input}`
 				},400)
 			}else{
 				alert("Something went wrong. Please try again later.")
@@ -2859,7 +2871,7 @@ async function searchGeneralPool(){
 				loadTracks(tracks,1,beatListSection,true)
 				closeLoader()
 				setTimeout(()=>{
-					resultIndicator.innerHTML = `Showing results for search: ${input}`
+					resultIndicator.textContent = `Showing results for search: ${input}`
 				},400)
 			}else{
 				alert("Something went wrong. Please try again later.")
@@ -2906,7 +2918,7 @@ async function searchProducerPool(){
 				loadTracks(tracks,0,beatListSection,true)
 				closeLoader()
 				setTimeout(()=>{
-					resultIndicator.innerHTML = `Showing results for search: ${input}`
+					resultIndicator.textContent = `Showing results for search: ${input}`
 				},400)
 			}else{
 				alert("Something went wrong. Please try again later.")
@@ -2933,7 +2945,7 @@ async function searchProducerPool(){
 				loadTracks(tracks,1,beatListSection,true)
 				closeLoader()
 				setTimeout(()=>{
-					resultIndicator.innerHTML = `Showing results for search: ${input}`
+					resultIndicator.textContent = `Showing results for search: ${input}`
 				},400)
 			}else{
 				alert("Something went wrong. Please try again later.")
@@ -3254,7 +3266,7 @@ async function PrepareVibesDistribution(canvas,producers){}
 
 function refreshFindMyTicket(){
 	
-	ticketListView.innerHTML = null 
+	ticketListView.textContent = null 
 	noTicketResults.style.display = "block"
 	
 }
@@ -3784,9 +3796,9 @@ async function loadCustomSalePage(){
 	
 	customSaleInstructions.text = "Tell the producer the changes which you want made to this beat"
 	
-	customSaleSellerName.innerHTML = `Producer:</br>${xx.firstName} ${xx.lastName}`
-	customSaleInitName.innerHTML = `Client:</br>${userData.firstName} ${userData.lastName}`
-	customSaleProdContactText.innerHTML = xx.contactNumber
+	customSaleSellerName.textContent = `Producer:</br>${xx.firstName} ${xx.lastName}`
+	customSaleInitName.textContent = `Client:</br>${userData.firstName} ${userData.lastName}`
+	customSaleProdContactText.textContent = xx.contactNumber
 	
 	//load profile images 
 	
@@ -3839,12 +3851,12 @@ async function loadCollectionPage(){
 		noInstrumentalHeader2.style.display = "block"
 	}
 	
-	orderOutputOrderNumber.innerHTML = selectedOrder.id
-	orderOutSellerTag.innerHTML = `Producer:</br>${xx.firstName} ${xx.lastName}`
-	orderOutInitTag.innerHTML = `Client:</br>${userData.firstName} ${userData.lastName}`
-	orderProdContact.innerHTML = xx.contactNumber
-	orderFileName.innerHTML = `${lastSubmission.zipFileId}.zip`
-	orderDateUploaded.innerHTML = "Uploaded on: "+processDateString(lastSubmission.dateSubmitted)
+	orderOutputOrderNumber.textContent = selectedOrder.id
+	orderOutSellerTag.textContent = `Producer:</br>${xx.firstName} ${xx.lastName}`
+	orderOutInitTag.textContent = `Client:</br>${userData.firstName} ${userData.lastName}`
+	orderProdContact.textContent = xx.contactNumber
+	orderFileName.textContent = `${lastSubmission.zipFileId}.zip`
+	orderDateUploaded.textContent = "Uploaded on: "+processDateString(lastSubmission.dateSubmitted)
 	
 	//load profile images 
 	
@@ -3891,7 +3903,7 @@ function clearView(view){
 		view.removeChild(child)
 	}
 	view.replaceChildren()
-	view.innerHTML = null
+	view.textContent = null
 }
 
 function openLoginWindow(){
@@ -3951,7 +3963,7 @@ function resetCredentialsWindow(){
 	credentialsStage = 1
 	credentialsMode = 0
 	credentialsEmail = null
-	credIns.innerHTML = "Type in your email address or phone number"
+	credIns.textContent = "Type in your email address or phone number"
 	secondField.style.display = "none"
 	firstField.setAttribute("placeholder","Email Address/Phone Number")
 	firstField.setAttribute("type","")
@@ -3976,9 +3988,9 @@ function closeCredentialsWindow(){
 
 function openProcessCompleteWindow(message,code){
 	processCompleteActive = true
-	messagex.innerHTML = message
+	messagex.textContent = message
 	if(code != null){
-		specialCode.innerHTML = code
+		specialCode.textContent = code
 	}else{
 		specialCode.style.display ="none"
 	}
@@ -4006,8 +4018,8 @@ function closeProcessCompleteWindow(){
 		setTimeout(()=>{		
 			processCompleteWindow.style.display = "none"
 			processCompleteActive = false
-			messagex.innerHTML = null
-			specialCode.innerHTML = null
+			messagex.textContent = null
+			specialCode.textContent = null
 			setTimeout(()=>{				
 				dialogBackgroundHandlerTwo(false)
 			},30)
@@ -4021,8 +4033,8 @@ function ResetUploadFields(){
 	selectedVibes.length = 0
 	selectedInstruments.length = 0
 	
-	vibesSelectedSection.innerHTML = null
-	instrumentsSelectedSection.innerHTML = null
+	vibesSelectedSection.textContent = null
+	instrumentsSelectedSection.textContent = null
 	selectedCurrency = userData.preferredCurrency
 	
 	let fields = [
@@ -4047,13 +4059,13 @@ function ResetUploadFields(){
 			field.value = null
 		}else{
 			if(field == untaggedFileName){
-				field.innerHTML = "Select untagged .wav file"
+				field.textContent = "Select untagged .wav file"
 			}
 			if(field == taggedFileName){
-				field.innerHTML = "Select tagged .mp3 file"
+				field.textContent = "Select tagged .mp3 file"
 			}
 			if(field == uploadCurrencyText){
-				field.innerHTML = userData.preferrecCurrency
+				field.textContent = userData.preferrecCurrency
 			}
 			if(field == taggedFile){
 				field.files.length = 0
@@ -4068,7 +4080,7 @@ function ResetUploadFields(){
 	freeBeatUpload = false
 	actualPriceSection.style.display = "none"
 	untaggedInputSection.style.display = "none"
-	taggedHeader.innerHTML = "Select Tagged Instrumental"
+	taggedHeader.textContent = "Select Tagged Instrumental"
 	setTimeout(()=>{			
 		freeBeatIndicator.style["color"] = "grey"
 		setTimeout(()=>{
@@ -4103,20 +4115,20 @@ function openUploadWindow(mode){
 				if(mode == 0){
 					//for beat uploads
 					beatUploadMode = true
-					uploadHeader.innerHTML = "Upload Instrumental"
+					uploadHeader.textContent = "Upload Instrumental"
 					untaggedInputSection.style.display = "block"
 					actualPriceSection.style.display = "block"
-					taggedHeader.innerHTML = "Select Tagged Instrumental"
+					taggedHeader.textContent = "Select Tagged Instrumental"
 				}else{
 					//for track uploads 
 					beatUploadMode = false
 					prodNameInputx.setAttribute("placeholder","Artist Name")
-					uploadHeader.innerHTML = "Upload Track"
+					uploadHeader.textContent = "Upload Track"
 					coProdNameInput.style.display = "none"
 					untaggedInputSection.style.display = "none"
 					actualPriceSection.style.display = "none"
 					freeBeatSect.style.display = "none"
-					taggedHeader.innerHTML = "Select Track"
+					taggedHeader.textContent = "Select Track"
 				}
 				
 			},100)
@@ -4141,7 +4153,7 @@ function closeUploadWindow(){
 function calculateGrandTotal(paymentReq){
 	let output = null 
 	
-	let initialValue = paymentReq.value
+	let initialValue = Number(paymentReq.value)
 	
 	let adjustments = paymentReq.adjustments
 	
@@ -4149,10 +4161,10 @@ function calculateGrandTotal(paymentReq){
 	
 	for(var i=0; i<adjustments; i++){
 		let x = adjustments[i]
-		totalAdjustmentsValue = totalAdjustmentsValue+x.value
+		totalAdjustmentsValue = totalAdjustmentsValue+Number(x.value)
 	}
 	
-	let grandTotal = initialValue+totalAdjustmentsValue
+	let grandTotal = Number(initialValue)+Number(totalAdjustmentsValue)
 	
 	output = `${grandTotal} ${paymentReq.currency}`
 	
@@ -4176,27 +4188,30 @@ function openPaymentWindow(page){
 			grandTotalText.style.display = "none"
 			//Set values 
 			if(currentPaymentRequest.type == 0 || currentPaymentRequest.type == 1 || currentPaymentRequest.type == 2){			
-				amountDueValue.innerHTML = `${currentPaymentRequest.value} ${currentPaymentRequest.currency}`
-				transactionNarration.innerHTML = `${currentPaymentRequest.description}`
+				amountDueValue.textContent = `${currentPaymentRequest.value} ${currentPaymentRequest.currency}`
+				amountDueHeader.textContent = "Prices"
+				transactionNarration.textContent = `${currentPaymentRequest.description}`
 				extraDetailsSection.style.display = "none"
 			}else if(currentPaymentRequest.type == 3 || currentPaymentRequest.type == 4){
 				extraDetailsSection.style.display = "block"
-				amountDueValue.innerHTML = `${currentPaymentRequest.value} ${currentPaymentRequest.currency}`
-				transactionNarration.innerHTML = `${currentPaymentRequest.description}`
+				amountDueValue.textContent = `${currentPaymentRequest.value} ${currentPaymentRequest.currency}`
+				amountDueHeader.textContent = "Price"
+				transactionNarration.textContent = `${currentPaymentRequest.description}`
 				//load adjustments 
 				loadRecieptDetailsList(currentPaymentRequest.adjustments,extraDetailsSection)
 				grandTotalHeader.style.display = "block"
 				grandTotalText.style.display = "block"
-				grandTotalText.innerHTML = calculateGrandTotal(currentPaymentRequest)
+				grandTotalText.textContent = calculateGrandTotal(currentPaymentRequest)
 			}else{
 				extraDetailsSection.style.display = "block"
 				amountDueValue.style.display = "none"
+				amountDueHeader.textContent = "Items"
 				transactionNarration.style.display = "none"
 				//load adjustments 
 				loadRecieptDetailsList(currentPaymentRequest.adjustments,extraDetailsSection)
 				grandTotalHeader.style.display = "block"
 				grandTotalText.style.display = "block"
-				grandTotalText.innerHTML = calculateGrandTotal(currentPaymentRequest)
+				grandTotalText.textContent = calculateGrandTotal(currentPaymentRequest)
 			}
 			setTimeout(()=>{
 				if(window.innerWidth <= 1000){
@@ -4237,8 +4252,8 @@ function openPaymentWindow(page){
 			field.value = null
 		})
 		
-		countryBtn.innerHTML = "Select Country"
-		prefCurrencyText.innerHTML = "USD"
+		countryBtn.textContent = "Select Country"
+		prefCurrencyText.textContent = "USD"
 		paymentWindowActive = true
 		paymentDetailsActive = true
 		paymentSelectorActive = false
@@ -4300,7 +4315,7 @@ function closeCurrencySelector(){
 		currencySelectorWindow.style["opacity"] = "0"
 		currencyWindowOpen = false
 		setTimeout(()=>{
-			if(alertActive == false && performanceConsoleActive == false && promptActive == false && loaderActive == false){				
+			if(alertActive == false && performanceConsoleActive == false && promptActive == false && loaderActive == false && paymentWindowActive == false){				
 				dialogBackgroundHandler(false)
 			}
 		},300)
@@ -4320,7 +4335,7 @@ function closeCountrySelector(){
 }
 
 function loadCurrencies(){
-	currencyList.innerHTML = null
+	currencyList.textContent = null
 	let array = [
 	  "AUD",
 	  "AFN",
@@ -4484,21 +4499,21 @@ function loadCurrencies(){
 			selectedCurrency = currency
 			newElement.style.color = "#b88b45"
 			if(signUpMode == true){
-				prefCurrencyText.innerHTML = currency
-				customBeatTransCurrencyText.innerHTML = currency
+				prefCurrencyText.textContent = currency
+				customBeatTransCurrencyText.textContent = currency
 			}
 			if(beatUploadActive == true){
-				uploadCurrencyText.innerHTML = currency
+				uploadCurrencyText.textContent = currency
 			}
 			if(uploadEventActive == true){
-				ticketClassPriceCurrency.innerHTML = currency
+				ticketClassPriceCurrency.textContent = currency
 			}
 			setTimeout(()=>{
 				closeCurrencySelector()
 			},300)
 		})
 		
-		newElement.innerHTML = currency
+		newElement.textContent = currency
 		
 		currencyList.appendChild(newElement)
 	}
@@ -4507,7 +4522,7 @@ function loadCurrencies(){
 
 function loadCountries(){
 	
-	currencyList.innerHTML = null
+	currencyList.textContent = null
 	
 	const array = [
 	  "Australia",
@@ -4682,7 +4697,7 @@ function loadCountries(){
 		let newElement = document.createElement("li")
 		newElement.setAttribute("class","currency-list-item")
 		
-		newElement.innerHTML = country
+		newElement.textContent = country
 		
 		newElement.addEventListener("click",()=>{
 			
@@ -4691,7 +4706,7 @@ function loadCountries(){
 			newElement.style.color = "#b88b45"
 			
 			setTimeout(()=>{
-				countryBtn.innerHTML = country
+				countryBtn.textContent = country
 				setTimeout(()=>{
 					closeCurrencySelector()
 				},300)
@@ -4716,7 +4731,7 @@ function processDateString(date){
 
 function openCurrencySelector(){
 	currencyWindowOpen = true
-	currencySelectHeader.innerHTML = "Select Currency"
+	currencySelectHeader.textContent = "Select Currency"
 	currencySelectorWindow.style.display = "block"
 	setTimeout(()=>{
 		dialogBackgroundHandler(true)
@@ -4739,7 +4754,7 @@ function openCurrencySelector(){
 	
 }
 function openCountrySelector(){
-	currencySelectHeader.innerHTML = "Select Country"
+	currencySelectHeader.textContent = "Select Country"
 	currencyWindowOpen = true
 	currencySelectorWindow.style.display = "block"
 	setTimeout(()=>{		
@@ -4764,7 +4779,7 @@ function openCountrySelector(){
 
 function loadDates(){
 	
-	currencyList.innerHTML = null
+	currencyList.textContent = null
 	
 	let datesArray = []
 	
@@ -4789,7 +4804,7 @@ function loadDates(){
 		let newElement = document.createElement("li")
 		newElement.setAttribute("class","currency-list-item")
 		
-		newElement.innerHTML = datex
+		newElement.textContent = datex
 		
 		newElement.addEventListener("click",()=>{
 			
@@ -4798,7 +4813,7 @@ function loadDates(){
 			newElement.style.color = "#b88b45"
 			
 			setTimeout(()=>{
-				dateText.innerHTML = datex
+				dateText.textContent = datex
 				setTimeout(()=>{
 					closeCurrencySelector()
 				},300)
@@ -4812,7 +4827,7 @@ function loadDates(){
 
 function loadMonths(){
 	currencyList.replaceChildren()
-	currencyList.innerHTML = null
+	currencyList.textContent = null
 	
 	for(var i=0; i<monthsArray.length; i++){
 		
@@ -4821,7 +4836,7 @@ function loadMonths(){
 		let newElement = document.createElement("li")
 		newElement.setAttribute("class","currency-list-item")
 		
-		newElement.innerHTML = month
+		newElement.textContent = month
 		
 		newElement.addEventListener("click",()=>{
 			
@@ -4830,7 +4845,7 @@ function loadMonths(){
 			newElement.style.color = "#b88b45"
 			
 			setTimeout(()=>{
-				monthText.innerHTML = month
+				monthText.textContent = month
 				setTimeout(()=>{
 					closeCurrencySelector()
 				},300)
@@ -4861,7 +4876,7 @@ function loadYears(){
 		let newElement = document.createElement("li")
 		newElement.setAttribute("class","currency-list-item")
 		
-		newElement.innerHTML = year
+		newElement.textContent = year
 		
 		newElement.addEventListener("click",()=>{
 			
@@ -4870,7 +4885,7 @@ function loadYears(){
 			newElement.style.color = "#b88b45"
 			
 			setTimeout(()=>{
-				yearText.innerHTML = year
+				yearText.textContent = year
 				setTimeout(()=>{
 					closeCurrencySelector()
 				},300)
@@ -4994,9 +5009,9 @@ function openCustomMenu(){
 		customMenu.style.opacity = "1"
 		setTimeout(()=>{		
 			if(window.innerWidth <= 1000){		
-				customMenu.style["margin-left"] = "-100%"
+				customMenu.style["margin-left"] = "-1%"
 			}else{
-				customMenu.style["margin-left"] = "-100%"
+				customMenu.style["margin-left"] = "-1%"
 			}
 		},200)
 	},10)
@@ -5025,7 +5040,7 @@ function closeCustomMenu(){
 }
 
 function loadVibes(list,view){
-	view.innerHTML = null
+	view.textContent = null
 	for(var i=0; i<list.length; i++){
 		let item = list[i]
 		//elements 
@@ -5033,7 +5048,7 @@ function loadVibes(list,view){
 		let circle = document.createElement("div")
 		let text = document.createElement("p")
 		//assign text 
-		text.innerHTML = item
+		text.textContent = item
 		//assign attributes
 		container.setAttribute("class","vibeInsObj") 
 		circle.setAttribute("class","vibeInsRemove") 
@@ -5053,11 +5068,11 @@ function loadSingleContentValues(){
 		if(selectedEvent){
 			
 			previewTrackBtn.style.display = "none"
-			linkText.innerHTML = `https://timveka.site/${selectedEvent.id}`
-			specificContentPriceValue.innerHTML = `${selectedEvent.price} ${selectedEvent.currency}`
-			specificContentTrackName.innerHTML = selectedEvent.name
-			specificContentGenre.innerHTML = "None"
-			specificContentProducer.innerHTML = getUserName(selectedEvent.ownerId)
+			linkText.textContent = `https://timveka.site/${selectedEvent.id}`
+			specificContentPriceValue.textContent = `${selectedEvent.price} ${selectedEvent.currency}`
+			specificContentTrackName.textContent = selectedEvent.name
+			specificContentGenre.textContent = "None"
+			specificContentProducer.textContent = getUserName(selectedEvent.ownerId)
 			specificContentVibesList.style.display = "none"
 			let vlh = document.getElementById("vlh1")
 			vlh.style.display = "none"
@@ -5075,11 +5090,11 @@ function loadSingleContentValues(){
 				spBuyNow.style.display = "block"
 			}
 			previewTrackBtn.style.display = "block"
-			linkText.innerHTML = `https://timveka.site/${selectedTrack.id}`
-			specificContentPriceValue.innerHTML = `${selectedTrack.value} ${selectedTrack.currency}`
-			specificContentTrackName.innerHTML = selectedTrack.title
-			specificContentGenre.innerHTML = selectedTrack.genre
-			specificContentProducer.innerHTML = selectedTrack.producers
+			linkText.textContent = `https://timveka.site/${selectedTrack.id}`
+			specificContentPriceValue.textContent = `${selectedTrack.value} ${selectedTrack.currency}`
+			specificContentTrackName.textContent = selectedTrack.title
+			specificContentGenre.textContent = selectedTrack.genre
+			specificContentProducer.textContent = selectedTrack.producers
 			loadVibes(selectedTrack.vibes,specificContentVibesList)
 			loadVibes(selectedTrack.instruments,specificContentInstrumentsList)
 			
@@ -5132,8 +5147,8 @@ async function loadProducerProfile(user){
 			profileImage.src = "Images/woman.png"
 		}
 	}
-	producerName.innerHTML = user.producerName
-	copyProdLinkText.innerHTML = `https://timveka.site?${user.pageCode}`
+	producerName.textContent = user.producerName
+	copyProdLinkText.textContent = `https://timveka.site?${user.pageCode}`
 	
 	//set metrics 
 	
@@ -5153,17 +5168,17 @@ async function loadProducerProfile(user){
 		plays = plays+track.plays
 		likes = track.likes.length
 	}
-	playsCount.innerHTML = plays
-	votesCount.innerHTML = likes
+	playsCount.textContent = plays
+	votesCount.textContent = likes
 	
 	if(userData){
 		if(xx.userId != userData.userId){
-			producerOptOneText.innerHTML = "Catalogue"
-			producerOptFourText.innerHTML = "Tracks"
+			producerOptOneText.textContent = "Catalogue"
+			producerOptFourText.textContent = "Tracks"
 			orderBeatEngaged = true
 		}else{
-			producerOptOneText.innerHTML = "My Catalogue"
-			producerOptFourText.innerHTML = "My Tracks"
+			producerOptOneText.textContent = "My Catalogue"
+			producerOptFourText.textContent = "My Tracks"
 			orderSct.style.opacity = "0"
 			orderBeatEngaged = false
 		}
@@ -5187,13 +5202,13 @@ async function loadClientProfile(user){
 			clientProfileImage.src = "Images/woman.png"
 		}
 	}
-	clientName.innerHTML = `${user.firstName} ${user.lastName}`
-	copyClientLinkText.innerHTML = `https://timveka.site?${user.pageCode}`
+	clientName.textContent = `${user.firstName} ${user.lastName}`
+	copyClientLinkText.textContent = `https://timveka.site?${user.pageCode}`
 	if(userData){
 		if(xx.userId === userData.userId){
-			clientOptThreeText.innerHTML = "My Tracks"
+			clientOptThreeText.textContent = "My Tracks"
 		}else{
-			clientOptThreeText.innerHTML = "Tracks"
+			clientOptThreeText.textContent = "Tracks"
 			clientNewTrackBtn.style.display = "none"
 			clientNewTrackText.style.display = "none"
 			clientOptTwo.style.display = "none"
@@ -5315,7 +5330,7 @@ function swapPages(index){
 							currentPage = clientHistory
 							currentPage.style["z-index"] = "13"
 							setTimeout(()=>{
-								clientOptThree.click()
+								clientOptTwo.click()
 							},200)
 						},300)
 					},30)
@@ -5559,7 +5574,7 @@ async function currencyConversion(to,from,value){
 		
 		let request = await fetch("/convert-currency-rates",{
 			"method":"POST",
-			"body":{"to":to,"from":from,"value":value},
+			"body":JSON.stringify({"to":to,"from":from,"value":value}),
 			"headers":{"Content-Type":"application/json"}
 		})
 		
@@ -5626,8 +5641,8 @@ async function prepareEventsOverview(){
 	
 	let filtered_events = await filterEvents(events,1)
 	
-	eventAnnualRevenue.innerHTML = await getTotalEventRevenue(events)
-	activeEventsHeader.innerHTML = `${filtered_events.length} Events`
+	eventAnnualRevenue.textContent = await getTotalEventRevenue(events)
+	activeEventsHeader.textContent = `${filtered_events.length} Events`
 	
 }
 
@@ -5642,10 +5657,10 @@ async function prepareTicketList(){
 		noTicketsHeader.style.display = "none"
 	}
 
-	evtPageTwoName.innerHTML = selectedEvent.name
-	evtPageTwoLocation.innerHTML = selectedEvent.location
-	evtPageTwoDesc.innerHTML = selectedEvent.description
-	evtPageTwoTicketsSold.innerHTML = selectedEvent.ticketsSold.length
+	evtPageTwoName.textContent = selectedEvent.name
+	evtPageTwoLocation.textContent = selectedEvent.location
+	evtPageTwoDesc.textContent = selectedEvent.description
+	evtPageTwoTicketsSold.textContent = selectedEvent.ticketsSold.length
 	
 	let ticketPrices = selectedEvent.ticketPrices
 	
@@ -5705,7 +5720,7 @@ function changeEvtPage(index){
 			setTimeout(()=>{
 				eventMgtPageThree.style.opacity = "1"
 			},30)
-			ticketClassPriceCurrency.innerHTML = userData.preferredCurrency
+			ticketClassPriceCurrency.textContent = userData.preferredCurrency
 		}
 	},300)
 	
@@ -5775,12 +5790,12 @@ function alert(message){
 				setTimeout(()=>{		
 					alertWindow.style["opacity"] = "1"
 				},150)
-				alertMessage.innerHTML = message
+				alertMessage.textContent = message
 				alertActive = true
 			},150)
 		}else{
 			messages.push(message)
-			alertMessage.innerHTML = message
+			alertMessage.textContent = message
 		}
 	}
 }
@@ -5788,7 +5803,7 @@ function alert(message){
 function closeAlertWindow(){
 	
 	if(messages.length == 1){		
-		alertMessage.innerHTML = null
+		alertMessage.textContent = null
 		messages.length = 0
 		alertActive = false
 		alertWindow.style["margin-top"] = "300%"
@@ -5804,7 +5819,7 @@ function closeAlertWindow(){
 	}else{
 		let lastIndex = messages.length-1
 		messages.splice(lastIndex,1)
-		alertMessage.innerHTML = messages[messages.length-1]
+		alertMessage.textContent = messages[messages.length-1]
 		return
 	}
 }
@@ -5812,7 +5827,7 @@ function closeAlertWindow(){
 function prompt(message,func){
 	closeBtn.style.display = "none"
 	promptActive = true
-	promptMessage.innerHTML = message
+	promptMessage.textContent = message
 	yesBtn.addEventListener("click",()=>{
 		closePrompt()
 		setTimeout(()=>{			
@@ -5829,7 +5844,7 @@ function prompt(message,func){
 }
 
 function closePrompt(){
-	promptMessage.innerHTML = null
+	promptMessage.textContent = null
 	promptActive = false
 	promptWindow.style["margin-top"] = "300%"
 	setTimeout(()=>{
@@ -5845,9 +5860,9 @@ function openLoader(message){
 	loaderActive = true
 	closeBtn.style.display = "none"
 	if(message){
-		loadingMessage.innerHTML = message
+		loadingMessage.textContent = message
 	}else{
-		loadingMessage.innerHTML = "Please wait..."
+		loadingMessage.textContent = "Please wait..."
 	}
 	dialogBackgroundHandler(true,false)
 	setTimeout(()=>{	
@@ -5865,7 +5880,7 @@ function openLoader(message){
 }
 
 function closeLoader(){
-	loadingMessage.innerHTML = "Please wait..."
+	loadingMessage.textContent = "Please wait..."
 	setTimeout(()=>{		
 		loadingWindow.style["margin-top"] = "300%"
 		setTimeout(()=>{			
@@ -5883,16 +5898,16 @@ function closeLoader(){
 
 async function setSelectorDate(){
 	let date = globalServerTime
-	dateText.innerHTML = date.date
-	monthText.innerHTML = monthsArray[date.month]
-	yearText.innerHTML = date.year
+	dateText.textContent = date.date
+	monthText.textContent = monthsArray[date.month]
+	yearText.textContent = date.year
 	selectedDate = date.date
 	selectedMonth = date.month
 	selectedYear = date.year
 }
 
 function openDateSelector(){
-	currencySelectHeader.innerHTML = "Select Date"
+	currencySelectHeader.textContent = "Select Date"
 	dateSelectorActive = true
 	
 	setSelectorDate()
@@ -6002,9 +6017,9 @@ function openWithdrawalInput(mode){
 	if(mode == 0){	
 		addFundsEngaged = false
 		withdrawalHeaderLogo.src = "Images/withdrawal_active.png"
-		withdrawalHeaderText.innerHTML = "Withdraw Funds"
+		withdrawalHeaderText.textContent = "Withdraw Funds"
 		if(!adminData && adminEngaged == false){			
-			withdrawalCurrencyHeader.innerHTML == userData.preferredCurrency
+			withdrawalCurrencyHeader.textContent == userData.preferredCurrency
 			withdrawalInputActive = true
 			withdrawalInputWindow.style.display = "block"
 			dialogBackgroundHandlerTwo(true,false)
@@ -6019,7 +6034,7 @@ function openWithdrawalInput(mode){
 				},150)
 			},150)
 		}else{
-			withdrawalCurrencyHeader.innerHTML == adminData.preferredCurrency
+			withdrawalCurrencyHeader.textContent == adminData.preferredCurrency
 			withdrawalInputActive = true
 			withdrawalInputWindow.style.display = "block"
 			dialogBackgroundHandlerTwo(true,false)
@@ -6038,10 +6053,10 @@ function openWithdrawalInput(mode){
 	}else if(mode == 1){
 		addFundsEngaged = true
 		withdrawalHeaderLogo.src = "Images/cashtransfer.png"
-		withdrawalHeaderText.innerHTML = "Add Funds"
+		withdrawalHeaderText.textContent = "Add Funds"
 		
 		if(!adminData && adminEngaged == false){			
-			withdrawalCurrencyHeader.innerHTML == userData.preferredCurrency
+			withdrawalCurrencyHeader.textContent == userData.preferredCurrency
 			withdrawalInputActive = true
 			withdrawalInputWindow.style.display = "block"
 			dialogBackgroundHandlerTwo(true,false)
@@ -6056,7 +6071,7 @@ function openWithdrawalInput(mode){
 				},150)
 			},150)
 		}else{
-			withdrawalCurrencyHeader.innerHTML == adminData.preferredCurrency
+			withdrawalCurrencyHeader.textContent == adminData.preferredCurrency
 			withdrawalInputActive = true
 			withdrawalInputWindow.style.display = "block"
 			dialogBackgroundHandlerTwo(true,false)
@@ -6074,7 +6089,7 @@ function openWithdrawalInput(mode){
 	}else{
 		addFundsEngaged = false
 		withdrawalHeaderLogo.src = "Images/cashtransfer.png"
-		withdrawalHeaderText.innerHTML = "Change Custom Job Price"
+		withdrawalHeaderText.textContent = "Change Custom Job Price"
 		withdrawalAmountValue.value = `${userData.customBeatPrice}`
 		changeUserPriceEngaged = true
 		withdrawalCurrencyHeader.innerHeight = userData.preferredCurrency
@@ -6099,9 +6114,9 @@ function openByPassInput(mode){
 			if(mode == 0){
 				
 				if(!adminData && adminEngaged == false){
-					byPassCodeHeaderx.innerHTML = `Type in your By-Pass Code to proceed`
+					byPassCodeHeaderx.textContent = `Type in your By-Pass Code to proceed`
 				}else{
-					byPassCodeHeaderx.innerHTML = `Type in Security Code to proceed`
+					byPassCodeHeaderx.textContent = `Type in Security Code to proceed`
 				}
 				
 				//withdrawals
@@ -6136,9 +6151,9 @@ function openByPassInput(mode){
 				})
 			}else{
 				if(!adminData && adminEngaged == false){
-					byPassCodeHeaderx.innerHTML = `Type in your By-Pass Code to proceed`
+					byPassCodeHeaderx.textContent = `Type in your By-Pass Code to proceed`
 				}else{
-					byPassCodeHeaderx.innerHTML = `Type in Security Code to proceed`
+					byPassCodeHeaderx.textContent = `Type in Security Code to proceed`
 				}
 				
 				//withdrawals
@@ -6482,7 +6497,7 @@ async function setDefaults(){
 	changeDescription(0)
 	resultIndicator.style.display = "block"
 	resultIndicator.style.opacity = "1"
-	resultIndicator.innerHTML = "No Tracks Available"
+	resultIndicator.textContent = "No Tracks Available"
 	clearView(beatListSection)
 	//set date limits 
 	globalServerTime = await getServerTime()
@@ -6618,7 +6633,7 @@ function runOpeningAnimation(){
 											setInterval(()=>{
 												if(seconds > 0){			
 													seconds = seconds-1
-													adMobSecondCount.innerHTML = `${seconds} seconds`
+													adMobSecondCount.textContent = `${seconds} seconds`
 													if(seconds == 0){
 														nextAdBtn.style.display = "block"
 														admobCountSection.style.display = "none"
@@ -6660,29 +6675,30 @@ function changeDescription(index) {
     }
 }
 
+let totalCartxPrice = 0
 async function loadShoppingCartData(){
+	totalCartxPrice = 0
 	
-	//generate adjustment objects 
-	
-	let adjustments = []
-	
-	for(var i=0; i<shoppingCart.length; i++){
+	if(shoppingCart.length > 0){		
 		
-		let track = shoppingCart[i]
+		shoppingCart.forEach(async(track)=>{
+			if(track.currency === userData.preferredCurrency){
+				totalCartxPrice += Math.round(track.value)
+			}else{
+				let convertedValue = await currencyConversion(userData.preferredCurrency,track.currency,track.value)
+				console.log(convertedValue)
+				totalCartxPrice += Math.round(convertedValue)
+				console.log(totalPrice)
+			}
+		})
 		
-		let newObject = {
-			"name": track.title,
-			"description": track.producers,
-			"value":await currencyConversion(userData.prefferedCurrency,track.value,track.currency),
-			"currency":userData.currency
-		}
+		shopCartTotalValue.textContent = `${totalCartxPrice} ${userData.preferredCurrency}`
 		
-		adjustments.push(newObject)
-		
+		loadTracks(shoppingCart,1,shopCartList,false)
+	}else{
+		shopCartList.replaceChildren()
+		shopCartTotalValue.textContent = `0 ${userData.preferredCurrency}`
 	}
-	
-	
-	
 }
 
 async function getServerTime(){
@@ -6853,23 +6869,24 @@ async function generateShoppingCartOrder(){
 		let track = shoppingCart[i]
 		let currency = track.currency 
 		if(currency != userData.preferredCurrency){
-			let convertedValue = await currencyConversion(userData.preferredCurrency,track.currency,track.value)
-			totalShopCartValue = totalShopCartValue + convertedValue
+			let convertedValue = await currencyConversion(userData.preferredCurrency,track.currency,Number(track.value))
+			totalShopCartValue = totalShopCartValue + Number(convertedValue)
 		}else{
-			totalShopCartValue = totalShopCartValue + track.value
+			totalShopCartValue = totalShopCartValue + Number(track.value)
 		}
 		
 	}
 	
-	currentPaymentRequest = {
+	x = {
 		"id":generateRequestId(),
 		"date":serverTime,
 		"userId":null,
 		"description": `None`,
 		"value":totalShopCartValue,
-		"currency":userData.prefferedCurrency,
+		"currency":userData.preferredCurrency,
 		"recieverId":"multiple",
 		"adjustments":[],
+		"beats":[],
 		"confirmed":false,
 		"failed":false,
 		"started":false,
@@ -6879,23 +6896,32 @@ async function generateShoppingCartOrder(){
 	for(var i=0; i<shoppingCart.length; i++){
 		
 		let track = shoppingCart[i]
+		x.beats.push(track)
 		let currency = track.currency 
 		if(currency != userData.preferredCurrency){
-			let convertedValue = await currencyConversion(userData.preferredCurrency,track.currency,track.value)
-			currentPaymentRequest.adjustments.push({
+			let convertedValue = await currencyConversion(userData.preferredCurrency,track.currency,Number(track.value))
+			x.adjustments.push({
 				"name":track.title,
 				"value": convertedValue,
 				"currency":userData.preferredCurrency,
 				"description":track.producers
 			})
+			totalShopCartValue = totalShopCartValue + Number(convertedValue)
 		}else{
-			totalShopCartValue = totalShopCartValue + track.value
+			x.adjustments.push({
+				"name":track.title,
+				"value": track.value,
+				"currency":userData.preferredCurrency,
+				"description":track.producers
+			})
+			totalShopCartValue = totalShopCartValue + Number(track.value)
 		}
 		
 	}
 	if(userData){
-		currentPaymentRequest.userid = userData.userId
+		x.userid = userData.userId
 	}
+	currentPaymentRequest = x
 }
 
 function getEventTickets(ticket){
@@ -6937,7 +6963,7 @@ async function runConfirmTicket(ticket){
 
 async function loadTicketList(tickets,view){
 	
-	view.innerHTML = null
+	view.textContent = null
 	view.replaceChildren()
 	
 	let listingContainer = document.createElement("div")
@@ -6981,25 +7007,25 @@ async function loadTicketList(tickets,view){
 		textDetailsSection.setAttribute("class","fmt-text-details")
 		let eventName= document.createElement("p")
 		eventName.setAttribute("class","fmt-list-event-name")
-		eventName.innerHTML = getEventName(ticket)
+		eventName.textContent = getEventName(ticket)
 		let clientName= document.createElement("p")
 		clientName.setAttribute("class","fmt-list-name")
-		clientName.innerHTML = getUserName(ticket.userId)
+		clientName.textContent = getUserName(ticket.userId)
 		let eventDate= document.createElement("p")
 		eventDate.setAttribute("class","fmt-list-date")
-		eventDate.innerHTML = processDateString(ticket.dateExpiring)
+		eventDate.textContent = processDateString(ticket.dateExpiring)
 		let ticketID= document.createElement("p")
 		ticketID.setAttribute("class","fmt-list-identifier")
-		ticketID.innerHTML = ticket.id
+		ticketID.textContent = ticket.id
 		let level = document.createElement("p")
 		level.setAttribute("class","fmt-list-price-level")
-		level.innerHTML = getEventTickets(ticket)
+		level.textContent = getEventTickets(ticket)
 		let price = document.createElement("p")
 		price.setAttribute("class","fmt-list-price-value")
-		price.innerHTML = `${ticket.value} ${ticket.currency}`
+		price.textContent = `${ticket.value} ${ticket.currency}`
 		let confirmedIndicator = document.createElement("p")
 		confirmedIndicator.setAttribute("class","fmt-confirmed-indicator")
-		confirmedIndicator.innerHTML = "CONFIRMED"
+		confirmedIndicator.textContent = "CONFIRMED"
 		if(ticket.confirmed == true){
 			confirmedIndicator.style.opacity = "1"
 		}else{
@@ -7075,7 +7101,7 @@ async function loadCustomPurchases(customSales,view){
 		let confirmedIndicator = document.createElement("p")
 		confirmedIndicator.setAttribute("class","fmt-confirmed-indicator")
 	    confirmedIndicator.style.opacity = "0"
-		confirmedIndicator.innerHTML = "CONFIRMED"
+		confirmedIndicator.textContent = "CONFIRMED"
 		
 		//get client profile image 
 		let clientData = await getUserData(sale.clientId)
@@ -7112,25 +7138,25 @@ async function loadCustomPurchases(customSales,view){
 		textDetailsSection.setAttribute("class","fmt-text-details")
 		let clientName= document.createElement("p")
 		clientName.setAttribute("class","fmt-list-event-name")
-		clientName.innerHTML = await getUserName(sale.clientId)
+		clientName.textContent = await getUserName(sale.clientId)
 		let jobId= document.createElement("p")
 		jobId.setAttribute("class","fmt-list-name")
-		jobId.innerHTML = sale.id
+		jobId.textContent = sale.id
 		let jobDate= document.createElement("p")
 		jobDate.setAttribute("class","fmt-list-date")
-		jobDate.innerHTML = processDateString(sale.dateStarted)
+		jobDate.textContent = processDateString(sale.dateStarted)
 		let subsCount= document.createElement("p")
 		subsCount.setAttribute("class","fmt-list-identifier")
-		subsCount.innerHTML = sale.submissions.length + " Submissions"
+		subsCount.textContent = sale.submissions.length + " Submissions"
 		let statusText = document.createElement("p")
 		statusText.setAttribute("class","fmt-list-price-level")
-		statusText.innerHTML = "Status: "+sale.jobStatus
+		statusText.textContent = "Status: "+sale.jobStatus
 		let price = document.createElement("p")
 		price.setAttribute("class","fmt-list-price-value")
-		price.innerHTML = `${sale.value} ${sale.currency}`
+		price.textContent = `${sale.value} ${sale.currency}`
 		let priceHeader = document.createElement("p")
 		priceHeader.setAttribute("class","fmt-list-price-header")
-		priceHeader.innerHTML = `Price:`
+		priceHeader.textContent = `Price:`
 		
 		
 		//assemble elements 
@@ -7175,24 +7201,38 @@ async function updateVisualPlayistData(track){
 	
 }
 
+function generateRandomSessionId(){
+	let output = "RN-"
+	
+	for(var i=0; i<4; i++){
+		let digit = getRandomInt(9)
+		output += digit
+	}
+	
+	return output
+}
+
+function resolveLogId(){
+	if(userData){
+		return userData.userId
+	}else{
+		return generateRandomSessionId()
+	}
+}
+
+
 async function update_plays(){
 
 	try{
 		
 		if(eventPlayerMode == false){			
-			let x = selectedTrack.id 
-			let findTrack = generalPlaylist.find((generalPlaylist)=>{
-				return generalPlaylist.id === x
+			let getListingData = listingObjectIds.find((listingObjectIds)=>{
+				return listingObjectIds.id === selectedListingObject.id
 			})
-			let usrx = null 
-			if(userData){
-				usrx = userData.userId
-			}
-			//to update playlist object count elements
-			updateVisualPlayistData(findTrack)
+			let x = getListingData.track
 			let sendUpdate = await fetch("/send-track-update-data",{
 				"method":"POST",
-				"body":JSON.stringify({"track":findTrack,"userId":usrx}),
+				"body":JSON.stringify({"track":x,"userId":resolveLogId()}),
 				"headers":{"Content-Type":"application/json"}
 			})
 			let res = await sendUpdate.json()
@@ -7250,7 +7290,7 @@ async function updateEventViews(){
 	}
 }
 
-async function loadTrack(track){
+async function loadTrack(track,id){
 	try{
 		let getTrack;
 		if(track.beat == true){			
@@ -7266,10 +7306,10 @@ async function loadTrack(track){
 			
 			audioPlayer.src = conversion
 			
-			trackName.innerHTML = track.title
-			prodName.innerHTML = track.producers
+			trackName.textContent = track.title
+			prodName.textContent = track.producers
 			if(currentIndex != 1 && currentIndex != 3 && currentIndex != 6){				
-				playerBuyValue.innerHTML = `${track.value} ${track.currency}`
+				playerBuyValue.textContent = `${track.value} ${track.currency}`
 				playerBuySection.style.opacity = "1"
 			}
 			
@@ -7278,11 +7318,16 @@ async function loadTrack(track){
 			audioPlayer.loop = true
 			audioPlayer.play()
 			
-			selectedTrack = track
 			
-			let object = document.getElementById(`${selectedTrack.id}`)
-			object.style.background = "#eeb65d8f"
-			
+			if(id){				
+				let objectRaw = listingObjectIds.find((listingObjectIds)=>{
+					return listingObjectIds.id === id
+				})
+				selectedTrack = objectRaw.track
+				selectedListingObject = objectRaw
+				let object = document.getElementById(`${objectRaw.id}`)
+				object.style.background = "#eeb65d8f"
+			}
 		}else{
 			graphics.alert("Something went wrong while loading track")
 		}
@@ -7368,20 +7413,40 @@ async function loadArtworkImage(imageView,track){
 	}
 }
 
-async function loadTracks(tracks,mode,mainListContainer,playAudio){
+let listingObjectIds = []
+
+function loadListingIndex(track){
+	let output = "LO"
 	
+	for(var i=0; i < 4 ; i++){
+		let digit = getRandomInt(9)
+		output += digit
+	}
+	
+	let newObject = {
+		"track": track,
+		"id": output
+	}
+	
+	listingObjectIds.push(newObject)
+	
+	return output
+}
+
+function loadTracks(tracks,mode,mainListContainer,playAudio){
+	//clear the container first
+	listingObjectIds.length = 0
 	let listingContainer = document.createElement("div")
-	listingContainer.setAttribute("id","custom-listing-container")
+	listingContainer.setAttribute("class","custom-listing-container")
 	if(mode == 1){
 		
-		for(var i=0; i<tracks.length; i++){
-			
-			let track = tracks[i]
-			console.log(track)
+		tracks.forEach(async(input)=>{
+			let track = await getSingleTrackData(input.id)
+			let objectId = loadListingIndex(track)
 			if(track.beat == true){
 				//create list object
 				let listObject = document.createElement("div")
-				listObject.setAttribute("id",track.id)
+				listObject.setAttribute("id",objectId)
 				listObject.setAttribute("class","listObject")
 				let artworkHolder = document.createElement("div")
 				artworkHolder.setAttribute("class","artworkHolder")
@@ -7427,10 +7492,10 @@ async function loadTracks(tracks,mode,mainListContainer,playAudio){
 				likesCountIcon.src = "Images/track_like_inactive.png"
 				linkBtn.src = "Images/link.png"
 				
-				playsCountText.innerHTML = track.likes.length
-				likesCountText.innerHTML = track.likes.length
-				linkText.innerHTML = "Get Link"
-				downloadText.innerHTML = track.downloads
+				playsCountText.textContent = track.likes.length
+				likesCountText.textContent = track.likes.length
+				linkText.textContent = "Get Link"
+				downloadText.textContent = track.downloads
 				
 				if(userData){
 					let a = track.likes
@@ -7455,11 +7520,11 @@ async function loadTracks(tracks,mode,mainListContainer,playAudio){
 								return x.id === userData.userId
 							}) 
 							x.splice(index,1)
-							likesCountText.innerHTML = x.length
+							likesCountText.textContent = x.length
 							removeTrackLike(userData.userId)
 						}else{
 							x.push(newLike)
-							likesCountText.innerHTML = x.length
+							likesCountText.textContent = x.length
 							addTrackLike(newLike)
 						}
 					})
@@ -7482,10 +7547,10 @@ async function loadTracks(tracks,mode,mainListContainer,playAudio){
 					swapPages(6)
 				})
 				trackTitle.setAttribute("class","list-track-title")
-				trackTitle.innerHTML = track.title
+				trackTitle.textContent = track.title
 				let trackProducers = document.createElement("p")
 				trackProducers.setAttribute("class","list-track-producers")
-				trackProducers.innerHTML = track.producers
+				trackProducers.textContent = track.producers
 				let vibesContainer = document.createElement("div")
 				vibesContainer.setAttribute("class","list-vibes-container")
 				let trackInstruments = document.createElement("p")
@@ -7500,7 +7565,7 @@ async function loadTracks(tracks,mode,mainListContainer,playAudio){
 						insString = `${ins}`
 					}
 				}
-				trackInstruments.innerHTML = insString
+				trackInstruments.textContent = insString
 				
 				let commandButtons = document.createElement("div")
 				commandButtons.setAttribute("class","list-command-buttons")
@@ -7572,31 +7637,35 @@ async function loadTracks(tracks,mode,mainListContainer,playAudio){
 					beatPrice2.setAttribute("class","beatPrice2")
 					if(track.freeBeat == false){				
 						if(track.clientId){
-							beatPrice2.innerHTML = `Sold`
+							beatPrice2.textContent = `Sold`
 						}else{
 							
 							if(!userData){								
-								beatPrice2.innerHTML = `${track.value} ${track.currency}`
+								beatPrice2.textContent = `${track.value} ${track.currency}`
 							}else{
 								let convertedValue = await currencyConversion(userData.preferredCurrency,track.currency,track.value)
-								beatPrice2.innerHTML = `${convertedValue} ${userData.preferredCurrency}`
+								beatPrice2.textContent = `${convertedValue} ${userData.preferredCurrency}`
 							}
 							
 						}
 					}else{
-						beatPrice2.innerHTML = `Free Beat`
+						beatPrice2.textContent = `Free Beat`
 					}
 					
 					buyNowBtn2 = document.createElement("button")
 					buyNowBtn2.setAttribute("class","buyNowBtn2")
-					if(track.freeBeat == false){				
-						if(!track.clientId){					
-							buyNowBtn2.innerHTML = "Add to Cart"
+					if(currentIndex != 8){						
+						if(track.freeBeat == false){				
+							if(!track.clientId){					
+								buyNowBtn2.textContent = "Add to Cart"
+							}else{
+								buyNowBtn2.textContent = "Order Beat"
+							}
 						}else{
-							buyNowBtn2.innerHTML = "Order Beat"
+							buyNowBtn2.textContent = "Download Now"
 						}
 					}else{
-						buyNowBtn2.innerHTML = "Download Now"
+						buyNowBtn2.textContent = "Remove"
 					}
 					
 					buyNowBtn2.addEventListener("mouseup", ()=>{
@@ -7608,7 +7677,7 @@ async function loadTracks(tracks,mode,mainListContainer,playAudio){
 						buyNowBtn2.style.color = "white"
 					})
 					buyNowBtn2.addEventListener("click",async()=>{
-						if(buyNowBtn2.innerHTML === "Download Now"){
+						if(buyNowBtn2.textContent === "Download Now"){
 							
 							//download beat
 							let getTrack = await fetch("/get-track/"+track.id)
@@ -7620,7 +7689,7 @@ async function loadTracks(tracks,mode,mainListContainer,playAudio){
 							document.body.appendChild(a);
 							a.click();
 							a.remove();
-							downloadText.innerHTML = track.downloads + 1
+							downloadText.textContent = track.downloads + 1
 							await updateTrackDownloads(track)
 							alert("Your download will start shortly. Please wait")
 							
@@ -7632,7 +7701,7 @@ async function loadTracks(tracks,mode,mainListContainer,playAudio){
 								window.open(link,"_blank")
 							},2000)
 						}
-						if(buyNowBtn2.innerHTML === "Add to Cart"){	
+						if(buyNowBtn2.textContent === "Add to Cart"){	
 							if(userData){									
 								if(!track.clientId){							
 									let search = shoppingCart.find((shoppingCart)=>{
@@ -7652,7 +7721,7 @@ async function loadTracks(tracks,mode,mainListContainer,playAudio){
 								},400)
 							}
 						}
-						if(buyNowBtn2.innerHTML === "Order Beat"){
+						if(buyNowBtn2.textContent === "Order Beat"){
 							if(currentIndex != 1 && currentIndex != 3){
 								if(userData){								
 									let x = await getUserData(track.ownerId)
@@ -7671,7 +7740,13 @@ async function loadTracks(tracks,mode,mainListContainer,playAudio){
 								}
 							}
 						}
-						
+						if(buyNowBtn2.textContent === "Remove"){
+							let index = shoppingCart.findIndex((shoppingCart)=>{
+								return shoppingCart.id === track.id
+							})
+							shoppingCart.splice(index,1)
+							loadShoppingCartData()
+						}
 					})
 					//Load vibes container 
 					let vibes = track.vibes
@@ -7683,7 +7758,7 @@ async function loadTracks(tracks,mode,mainListContainer,playAudio){
 						vibeDot.setAttribute("class", "vibeInsRemove2")
 						let vibeText = document.createElement("p")
 						vibeText.setAttribute("class","vibeInsText2")
-						vibeText.innerHTML = vibe
+						vibeText.textContent = vibe
 						vibeContainer.appendChild(vibeDot)
 						vibeContainer.appendChild(vibeText)
 						vibesContainer.appendChild(vibeContainer)
@@ -7706,11 +7781,14 @@ async function loadTracks(tracks,mode,mainListContainer,playAudio){
 					if(playAudio == true){				
 						listObject.addEventListener("click",()=>{
 						
-							if(selectedTrack != null){							
-								let object = document.getElementById(`${selectedTrack.id}`)
+							if(selectedTrack != null){	
+								let objectRaw = listingObjectIds.find((listingObjectIds)=>{
+									return listingObjectIds.id === selectedListingObject.id
+								})
+								let object = document.getElementById(`${objectRaw.id}`)
 								object.style.background = "none"
 							}
-							loadTrack(track)
+							loadTrack(track,listObject.id)
 							
 						})
 					}
@@ -7729,7 +7807,8 @@ async function loadTracks(tracks,mode,mainListContainer,playAudio){
 					})
 					
 					listObject.appendChild(buySection)
-					listingContainer.appendChild(listObject)
+					
+					
 				}
 				else{
 					menuBtn = document.createElement("img")
@@ -7777,7 +7856,7 @@ async function loadTracks(tracks,mode,mainListContainer,playAudio){
 						vibeDot.setAttribute("class", "vibeInsRemove2")
 						let vibeText = document.createElement("p")
 						vibeText.setAttribute("class","vibeInsText2")
-						vibeText.innerHTML = vibe
+						vibeText.textContent = vibe
 						vibeContainer.appendChild(vibeDot)
 						vibeContainer.appendChild(vibeText)
 						vibesContainer.appendChild(vibeContainer)
@@ -7805,26 +7884,27 @@ async function loadTracks(tracks,mode,mainListContainer,playAudio){
 					listObject.addEventListener("mousedown",()=>{
 						listObject.style["box-shadow"] = "0px 0px 1px black"
 					})
-					
-					listingContainer.appendChild(listObject)
 					listObject.appendChild(menuBtn)
 					
+					
 				}
-				
+				listingContainer.appendChild(listObject)
 			}
 			
-		}
+		})
 		
 	}
 	else{
 		
-		for(var i=0; i<tracks.length; i++){
+		tracks.forEach(async(input)=>{
 			
-			let track = tracks[i]
+			let track = await getSingleTrackData(input.id)
+			let objectId = loadListingIndex(track)
 			if(track.beat == false){
 				//create list object
 				let listObject = document.createElement("div")
 				listObject.setAttribute("class","listObject2")
+				listObject.setAttribute("id",objectId)
 				let artworkHolder = document.createElement("div")
 				if(track.beat == true){				
 					artworkHolder.setAttribute("class","artworkHolder2")
@@ -7845,6 +7925,7 @@ async function loadTracks(tracks,mode,mainListContainer,playAudio){
 				})
 				
 				let detailsSection = document.createElement("div")
+				detailsSection.setAttribute("class","detailsSection")
 				let playsCountIcon = document.createElement("img")
 				let playsCountText = document.createElement("p")
 				let likesCountIcon = document.createElement("img")
@@ -7868,10 +7949,10 @@ async function loadTracks(tracks,mode,mainListContainer,playAudio){
 				likesCountIcon.src = "Images/track_like_inactive.png"
 				linkBtn.src = "Images/link.png"
 				
-				playsCountText.innerHTML = track.likes.length
-				likesCountText.innerHTML = track.likes.length
-				linkText.innerHTML = "Get Link"
-				downloadText.innerHTML = track.downloads
+				playsCountText.textContent = track.likes.length
+				likesCountText.textContent = track.likes.length
+				linkText.textContent = "Get Link"
+				downloadText.textContent = track.downloads
 				
 				if(userData){
 					let a = track.likes
@@ -7896,11 +7977,11 @@ async function loadTracks(tracks,mode,mainListContainer,playAudio){
 								return x.id === userData.userId
 							}) 
 							x.splice(index,1)
-							likesCountText.innerHTML = x.length
+							likesCountText.textContent = x.length
 							adjustTrackLikes(track.id,userData.userId)
 						}else{
 							x.push(newLike)
-							likesCountText.innerHTML = x.length
+							likesCountText.textContent = x.length
 							adjustTrackLikes(track.id,userData.userId)
 						}
 					})
@@ -7925,10 +8006,10 @@ async function loadTracks(tracks,mode,mainListContainer,playAudio){
 				
 				let trackTitle = document.createElement("p")
 				trackTitle.setAttribute("class","list-track-title")
-				trackTitle.innerHTML = track.title
+				trackTitle.textContent = track.title
 				let trackProducers = document.createElement("p")
 				trackProducers.setAttribute("class","list-track-producers")
-				trackProducers.innerHTML = track.producers
+				trackProducers.textContent = track.producers
 				let vibesContainer = document.createElement("div")
 				vibesContainer.setAttribute("class","list-vibes-container")
 				let trackInstruments = document.createElement("p")
@@ -7943,7 +8024,7 @@ async function loadTracks(tracks,mode,mainListContainer,playAudio){
 						insString = `${ins}`
 					}
 				}
-				trackInstruments.innerHTML = insString
+				trackInstruments.textContent = insString
 				let menuBtn = document.createElement("img")
 				menuBtn.setAttribute("class","listMenuBtn")
 				menuBtn.src="Images/menuinactive.png"
@@ -7994,7 +8075,7 @@ async function loadTracks(tracks,mode,mainListContainer,playAudio){
 					vibeDot.setAttribute("class", "vibeInsRemove2")
 					let vibeText = document.createElement("p")
 					vibeText.setAttribute("class","vibeInsText2")
-					vibeText.innerHTML = vibe
+					vibeText.textContent = vibe
 					vibeContainer.appendChild(vibeDot)
 					vibeContainer.appendChild(vibeText)
 					vibesContainer.appendChild(vibeContainer)
@@ -8036,24 +8117,34 @@ async function loadTracks(tracks,mode,mainListContainer,playAudio){
 				if(playAudio == true){				
 					listObject.addEventListener("click",()=>{
 						
-						if(selectedTrack != null){							
-							let object = document.getElementById(`${selectedTrack.id}`)
+						if(selectedTrack != null){	
+							let objectRaw = listingObjectIds.find((listingObjectIds)=>{
+								return listingObjectIds.id === selectedListingObject.id
+							})
+							let object = document.getElementById(`${objectRaw.id}`)
 							object.style.background = "none"
 						}
-						loadTrack(track)
+						loadTrack(track,listObject.id)
 						
 					})
 				}
+				console.log(listObject)
 				listingContainer.appendChild(listObject)
 			}
 			
-		}
+		})
 		
 	}
 	
 	console.log(listingContainer)
 	
-	mainListContainer.appendChild(listingContainer)
+	if(mainListContainer.children.length > 0){		
+		mainListContainer.replaceChildren()
+		mainListContainer.appendChild(listingContainer)
+	}else{
+		mainListContainer.appendChild(listingContainer)
+	}
+	console.log(mainListContainer)
 }
 
 async function loadEventsPlaylist(){
@@ -8109,10 +8200,10 @@ function setDisplayedPlaylists(mode){
 function loadMainPlaylist(closeSequence,mode){
 	//Modes: 1 -> Beats 2->Tracks
 	
-	try{
-		if(closeSequence == true && proceedToProducerPack == false){openLoader()}
-		setTimeout(async()=>{	
+	if(closeSequence == true && proceedToProducerPack == false){openLoader()}
+	setTimeout(async()=>{	
 
+		try{
 			//Load Main Pool		
 			let getAllTracks = await fetch("/get-all-tracks",{
 				"method":"POST",
@@ -8123,33 +8214,101 @@ function loadMainPlaylist(closeSequence,mode){
 				"headers":{"Content-Type":"application/json"}
 			})
 			let response = await getAllTracks.json()
-			let tracks = response.tracks 
-			if(tracks.length > 0){
-				freeBeatHeader.style.display = "block"
-				topPoolHeader.style.display = "block"
-				mainPoolHeader.style.display = "block"
-				for(var i=0; i<tracks.length; i++){
-					let search = generalPlaylist.find((generalPlaylist)=>{
-						return generalPlaylist.id === tracks[i].id
-					})
-					if(!search){						
-						generalPlaylist.push(tracks[i])
-					}
-				}
-				loadTracks(tracks,mode,beatListSection,true)
-				resultIndicator.style.display = "none"
-				resultIndicator.innerHTML = "No Tracks Available"
-				setTimeout(()=>{					
+			if(response.status === "success"){
+				let tracks = response.tracks 
+				if(tracks.length > 0){
+					freeBeatHeader.style.display = "block"
+					topPoolHeader.style.display = "block"
+					mainPoolHeader.style.display = "block"
 					resultIndicator.style.opacity = "0"
+					resultIndicator.style.display = "none"
+					resultIndicator.textContent = "No Tracks Available"
+					
+					for(var i=0; i<tracks.length; i++){
+						let search = generalPlaylist.find((generalPlaylist)=>{
+							return generalPlaylist.id === tracks[i].id
+						})
+						if(!search){						
+							generalPlaylist.push(tracks[i])
+						}
+					}
+					loadTracks(tracks,mode,beatListSection,true)
+					
+					//////////////////////////////////////////////
+					
+					let getTopTracks = await fetch("/get-top-tracks",{
+						"method":"POST",
+						"body":JSON.stringify({
+							"mode": mode
+						}),
+						"headers":{"Content-Type":"application/json"}
+					})
+					
+					let topTracksRes = await getTopTracks.json()
+					
+					let topTrackStatus = topTracksRes.status 
+					
+					if(topTrackStatus === "success"){
+						let topTracks = topTracksRes.data
+						if(topTracks.length > 0){					
+							topPoolHeader.style.display = "block"
+							topBeatListSection.style.display = "block"
+							loadTracks(topTracks,mode,topBeatListSection,true)
+						}else{
+							topPoolHeader.style.display = "none"
+							topBeatListSection.style.display = "none"
+						}
+					}else{
+						topPoolHeader.style.display = "none"
+						topBeatListSection.style.display = "none"
+					}
+					//////////////////////////////////////////////////////////////////////
+					if(mode == 1){
+						let getFreeBeats = await fetch("/get-free-beats")
+						let res_x = await getFreeBeats.json()
+						let status_x = res_x.status 
+						if(status_x === "success"){
+							let freeBeatsData = res_x.data
+							if(freeBeatsData.length > 0){					
+								freeBeatHeader.style.display = "block"
+								freeBeatListSection.style.display = "block"
+								loadTracks(freeBeatsData,mode,freeBeatListSection,true)
+							}else{
+								freeBeatHeader.style.display = "none"
+								freeBeatListSection.style.display = "none"
+							}
+						}else{
+							freeBeatHeader.style.display = "none"
+							freeBeatListSection.style.display = "none"
+						}
+					}
+				}else{
+					resultIndicator.style.display = "block"
+					resultIndicator.textContent = "No Tracks Available"
+					freeBeatHeader.style.display = "none"
+					topPoolHeader.style.display = "none"
+					mainPoolHeader.style.display = "none"
+					setTimeout(()=>{					
+						resultIndicator.style.opacity = "1"
+						if(closeSequence == true && proceedToProducerPack == false){			
+							setTimeout(()=>{							
+								closeLoader()
+							},300)
+						}	
+					},30)
+				}
+				
+				setTimeout(()=>{					
 					if(closeSequence == true && proceedToProducerPack == false){			
 						setTimeout(()=>{							
 							closeLoader()
 						},300)
 					}				
 				},10)
+				
 			}else{
 				resultIndicator.style.display = "block"
-				resultIndicator.innerHTML = "No Tracks Available"
+				resultIndicator.textContent = "No Tracks Available"
 				freeBeatHeader.style.display = "none"
 				topPoolHeader.style.display = "none"
 				mainPoolHeader.style.display = "none"
@@ -8163,60 +8322,16 @@ function loadMainPlaylist(closeSequence,mode){
 				},30)
 			}
 			
-			let getTopTracks = await fetch("/get-top-tracks",{
-				"method":"POST",
-				"body":JSON.stringify({
-					"mode": mode
-				}),
-				"headers":{"Content-Type":"application/json"}
-			})
 			
-			let topTracksRes = await getTopTracks.json()
-			
-			let topTrackStatus = topTracksRes.status 
-			
-			if(topTrackStatus === "success"){
-				let topTracks = topTracksRes.data
-				if(topTracks.length > 0){					
-					topPoolHeader.style.display = "block"
-					topBeatListSection.style.display = "block"
-					loadTracks(topTracks,mode,topBeatListSection,true)
-				}else{
-					topPoolHeader.style.display = "none"
-					topBeatListSection.style.display = "none"
-				}
-			}else{
-				topPoolHeader.style.display = "none"
-				topBeatListSection.style.display = "none"
-			}
-			
-			if(mode == 1){
-				let getFreeBeats = await fetch("/get-free-beats")
-				let res_x = await getFreeBeats.json()
-				let status_x = res_x.status 
-				if(status_x === "success"){
-					let freeBeatsData = res_x.data
-					if(freeBeatsData.length > 0){					
-						freeBeatHeader.style.display = "block"
-						freeBeatListSection.style.display = "block"
-						loadTracks(freeBeatsData,mode,freeBeatListSection,true)
-					}else{
-						freeBeatHeader.style.display = "none"
-						freeBeatListSection.style.display = "none"
-					}
-				}else{
-					
-				}
-			}
-			
-			
-		},500)
+		}catch(error){
+			console.log(error)
+			alert("Something went wrong. Please reload page")
+			closeLoader()
+		}
 		
-	}catch(error){
-		console.log(error)
-		alert("Something went wrong. Please reload page")
-		closeLoader()
-	}
+		
+		
+	},500)
 	
 }
 
@@ -8343,10 +8458,10 @@ async function loadClientSongs(){
 		console.log(tracks)
 		if(tracks.length > 0){
 			clientTrackListRes.style.display = "none"			
-			loadTracks(tracks,1,clientTrackList,true)
+			loadTracks(tracks,2,clientTrackList,true)
 		}else{
 			clientTrackListRes.style.display = "block"
-			clientTrackListRes.innerHTML = "No Tracks Available"
+			clientTrackListRes.textContent = "No Tracks Available"
 		}
 	}
 	
@@ -8372,9 +8487,9 @@ async function loadClientPurchases(reverse){
 		if(cataloguePurchases.length > 0){			
 			if(reverse == true){
 				let reversedArray = cataloguePurchases.toReversed()
-				loadTracks(reversedArray,0,clientPurchaseHistory2,true)
+				loadTracks(reversedArray,1,clientPurchaseHistory2,true)
 			}else{
-				loadTracks(cataloguePurchases,0,clientPurchaseHistory2,true)
+				loadTracks(cataloguePurchases,1,clientPurchaseHistory2,true)
 			}
 		}else{
 			noCataloguePurchases.style.display = "block"
@@ -8417,23 +8532,50 @@ async function loadProducersBeats(reversed){
 	
 	openLoader()
 	
-	let catalogue = xx.catalogue 
+	let catalogue = xx.catalogue
+
+	console.log(catalogue)
+	
+	let main = []
+	let free = []
+	
+	catalogue.forEach((track)=>{
+		if(track.freeBeat == true){
+			free.push(track)
+		}else{
+			main.push(track)
+		}
+	})
 	
 	if(reversed == false){		
-		if(catalogue.length > 0){		
-			loadTracks(catalogue,0,producersBeatList,true)
+		if(free.length > 0){		
+			loadTracks(free,1,producersFreeBeatList,true)
+			noFreeProducersBeats.style.display = "none"
+		}else{
+			producersFreeBeatList.textContent = null 
+			noFreeProducersBeats.style.display = "block"
+		}
+		if(main.length > 0){		
+			loadTracks(main,1,producersBeatList,true)
 			noProducersBeats.style.display = "none"
 		}else{
-			producersBeatList.innerHTML = null 
+			producersBeatList.textContent = null 
 			noProducersBeats.style.display = "block"
 		}
 	}else{
-		if(catalogue.length > 0){		
-			loadTracks(catalogue.toReversed(),0,producersBeatList,true)
+		if(main.length > 0){		
+			loadTracks(main.toReversed(),1,producersBeatList,true)
 			noProducersBeats.style.display = "none"
 		}else{
-			producersBeatList.innerHTML = null 
+			producersBeatList.textContent = null 
 			noProducersBeats.style.display = "block"
+		}
+		if(free.length > 0){		
+			loadTracks(free.toReversed(),1,producersFreeBeatList,true)
+			noFreeProducersBeats.style.display = "none"
+		}else{
+			producersFreeBeatList.textContent = null 
+			noFreeProducersBeats.style.display = "block"
 		}
 	}
 	
@@ -8449,18 +8591,18 @@ async function loadProducersTracks(reversed){
 	
 	if(reversed == false){		
 		if(songs.length > 0){		
-			loadTracks(songs,1,producersTrackList,true)
+			loadTracks(songs,2,producersTrackList,true)
 			noProducersTracks.style.display = "none"
 		}else{
-			producersTrackList.innerHTML = null 
+			producersTrackList.textContent = null 
 			noProducersTracks.style.display = "block"
 		}
 	}else{
 		if(songs.length > 0){		
-			loadTracks(songs.toReversed(),1,producersTrackList,true)
+			loadTracks(songs.toReversed(),2,producersTrackList,true)
 			noProducersTracks.style.display = "none"
 		}else{
-			producersTrackList.innerHTML = null 
+			producersTrackList.textContent = null 
 			noProducersTracks.style.display = "block"
 		}
 	}
@@ -8479,7 +8621,7 @@ async function loadProducerSales(reversed){
 			loadCustomPurchases(sales,producersSalesList)
 			noProducersSales.style.display = "none"
 		}else{
-			producersSalesList.innerHTML = null
+			producersSalesList.textContent = null
 			noProducersSales.style.display = "block"
 		}
 	}else{
@@ -8487,7 +8629,7 @@ async function loadProducerSales(reversed){
 			loadCustomPurchases(sales.toReversed(),producersSalesList)
 			noProducersSales.style.display = "none"
 		}else{
-			producersSalesList.innerHTML = null
+			producersSalesList.textContent = null
 			noProducersSales.style.display = "block"
 		}
 	}
@@ -8531,8 +8673,8 @@ function resetAudioPlayer(){
 		audioPlayer.pause()
 	}
 	audioPlayer.src = null 
-	trackName.innerHTML = "Track Name"
-	prodName.innerHTML = "Producer Name"
+	trackName.textContent = "Track Name"
+	prodName.textContent = "Producer Name"
 	playPauseBtn.src = "Images/play.png"
 	setTimeout(()=>{
 		playerBuySection.style.opacity = "0"
@@ -8794,8 +8936,8 @@ async function changeUserMobile(newNumber){
 }
 
 function resetCredFields(){
-	firstField.innerHTML = null
-	secondField.innerHTML = null
+	firstField.textContent = null
+	secondField.textContent = null
 }
 
 function displayShopCartBtn(show){
@@ -8821,7 +8963,7 @@ async function credentialsProcessor() {
             let emailInput = firstField.value;
             let confirmation = await confirmUserEmailAddress(emailInput);
             if (confirmation == true) {
-                credIns.innerHTML = "Type in your By-Pass Code";
+                credIns.textContent = "Type in your By-Pass Code";
                 firstField.value = ""; // Clear previous input
                 firstField.setAttribute("placeholder", "XXXX");
                 firstField.setAttribute("type", "password");
@@ -8836,7 +8978,7 @@ async function credentialsProcessor() {
             let codeInput = firstField.value;
             let confirmation = await confirmUserCode(codeInput);
             if (confirmation == true) {
-                credIns.innerHTML = "Type in your new password in the fields below";
+                credIns.textContent = "Type in your new password in the fields below";
                 firstField.value = ""; // Clear previous input
                 firstField.setAttribute("placeholder", "Password");
                 firstField.setAttribute("type", "password");
@@ -8889,7 +9031,7 @@ async function credentialsProcessor() {
             let passwordInput = firstField.value;
             let confirmation = await confirmUserPassword(passwordInput);
             if (confirmation == true) {
-                credIns.innerHTML = "Type in your new password in the fields below";
+                credIns.textContent = "Type in your new password in the fields below";
                 firstField.value = "";
                 firstField.setAttribute("placeholder", "Password");
                 firstField.setAttribute("type", "password");
@@ -8942,7 +9084,7 @@ async function credentialsProcessor() {
             let passwordInput = firstField.value;
             let confirmation = await confirmUserPassword(passwordInput);
             if (confirmation == true) {
-                credIns.innerHTML = "Type in your new email address in the field below";
+                credIns.textContent = "Type in your new email address in the field below";
                 firstField.value = "";
                 firstField.setAttribute("placeholder", "New Email Address");
                 firstField.setAttribute("type", "text");
@@ -8983,7 +9125,7 @@ async function credentialsProcessor() {
             let passwordInput = firstField.value;
             let confirmation = await confirmUserPassword(passwordInput);
             if (confirmation == true) {
-                credIns.innerHTML = "Type in your new Mobile Number in the field below";
+                credIns.textContent = "Type in your new Mobile Number in the field below";
                 firstField.value = "";
                 firstField.setAttribute("placeholder", "+260 XXX XXXXXX");
                 firstField.setAttribute("type", "text");
@@ -9026,7 +9168,7 @@ async function credentialsProcessor() {
             let passwordInput = firstField.value;
             let confirmation = await confirmUserPassword(passwordInput);
             if (confirmation == true) {
-                credIns.innerHTML = "Type in your new Producer Name in the field below";
+                credIns.textContent = "Type in your new Producer Name in the field below";
                 firstField.value = "";
                 firstField.setAttribute("placeholder", "New Name");
                 firstField.setAttribute("type", "text");
@@ -9181,8 +9323,8 @@ async function getAllDisbursals(){
 }
 
 function setPerfomanceConsoleDate(){
-	_yearText.innerHTML = selectedTransactionDate.year
-	_monthText.innerHTML = monthsArray[selectedTransactionDate.month]
+	_yearText.textContent = selectedTransactionDate.year
+	_monthText.textContent = monthsArray[selectedTransactionDate.month]
 }
 
 let currentWithdrawalAmount = 0.0
@@ -9469,8 +9611,8 @@ async function refreshReportPanel(){
 						}
 					}
 				})
-				prodAnnualRevenue.innerHTML = `${annualSalesValue} ${user.preferredCurrency}`
-				prodMonthlyRevenue.innerHTML = `${monthlySalesValue} ${user.preferredCurrency}`
+				prodAnnualRevenue.textContent = `${annualSalesValue} ${user.preferredCurrency}`
+				prodMonthlyRevenue.textContent = `${monthlySalesValue} ${user.preferredCurrency}`
 				
 				closeLoader()
 			}
@@ -9545,10 +9687,10 @@ async function refreshReportPanel(){
 				let inputsValue = depositValue + monthlySalesValue + user.openingBalance
 				let difference = inputsValue - purchasesValue - withdrawalsValue
 				
-				mtdsp_availFunds.innerHTML = `${difference} ${user.preferredCurrency}`
-				mtdsp_availFundsValue.innerHTML = `${difference} ${user.preferredCurrency}`
-				mtdsp_AnnualRevenue.innerHTML = `${annualSalesValue} ${user.preferredCurrency}`
-				mtdsp_MonthlyRevenue.innerHTML = `${monthlySalesValue} ${user.preferredCurrency}`
+				mtdsp_availFunds.textContent = `${difference} ${user.preferredCurrency}`
+				mtdsp_availFundsValue.textContent = `${difference} ${user.preferredCurrency}`
+				mtdsp_AnnualRevenue.textContent = `${annualSalesValue} ${user.preferredCurrency}`
+				mtdsp_MonthlyRevenue.textContent = `${monthlySalesValue} ${user.preferredCurrency}`
 				
 				closeLoader()
 			}
@@ -9638,8 +9780,8 @@ async function loadReportConsole(){
 				let outputsValue = purchasesValue + withdrawalsValue
 				let difference = inputsValue - outputsValue
 				
-				clientAnnualRevenue.innerHTML = `${annualSalesValue} ${user.preferredCurrency}`
-				clientMonthlyRevenue.innerHTML = `${monthlySalesValue} ${user.preferredCurrency}`
+				clientAnnualRevenue.textContent = `${annualSalesValue} ${user.preferredCurrency}`
+				clientMonthlyRevenue.textContent = `${monthlySalesValue} ${user.preferredCurrency}`
 				clientFundsAvailable = `${difference} ${user.preferredCurrency}`
 				
 			}else if(userData.accountType === "Producer"){
@@ -9715,8 +9857,8 @@ async function loadReportConsole(){
 				let outputsValue = purchasesValue + withdrawalsValue
 				let difference = inputsValue - outputsValue
 				
-				prodAnnualRevenue.innerHTML = `${annualSalesValue} ${user.preferredCurrency}`
-				prodMonthlyRevenue.innerHTML = `${monthlySalesValue} ${user.preferredCurrency}`
+				prodAnnualRevenue.textContent = `${annualSalesValue} ${user.preferredCurrency}`
+				prodMonthlyRevenue.textContent = `${monthlySalesValue} ${user.preferredCurrency}`
 				prodFundsAvailable = `${difference} ${user.preferredCurrency}`
 			}else{
 				clientReportPanel.style.display = "none"
@@ -9785,8 +9927,8 @@ async function loadPerformanceConsole(){
 						totalSalesValue = totalSalesValue + conversion
 					}
 				})
-				mtdsp_AnnualRevenue.innerHTML = `${annualSalesValue} ${user.preferredCurrency}`
-				mtdsp_MonthlyRevenue.innerHTML = `${monthlySalesValue} ${user.preferredCurrency}`
+				mtdsp_AnnualRevenue.textContent = `${annualSalesValue} ${user.preferredCurrency}`
+				mtdsp_MonthlyRevenue.textContent = `${monthlySalesValue} ${user.preferredCurrency}`
 				
 				let totalFundsValue = 0.0 
 				
@@ -9829,8 +9971,8 @@ async function loadPerformanceConsole(){
 				let outputsValue = purchasesValue + withdrawalsValue
 				let difference = inputsValue - outputsValue
 				
-				mtdsp_availFunds.innerHTML = `${difference} ${user.preferredCurrency}`
-				mtdsp_availFundsValue.innerHTML = `${difference} ${user.preferredCurrency}`
+				mtdsp_availFunds.textContent = `${difference} ${user.preferredCurrency}`
+				mtdsp_availFundsValue.textContent = `${difference} ${user.preferredCurrency}`
 				
 				mtdspClientOptOneBtn.click()
 			}
@@ -9872,8 +10014,8 @@ async function loadPerformanceConsole(){
 						totalSalesValue = totalSalesValue + conversion
 					}
 				})
-				mtdsp_AnnualRevenue.innerHTML = `${annualSalesValue} ${user.preferredCurrency}`
-				mtdsp_MonthlyRevenue.innerHTML = `${monthlySalesValue} ${user.preferredCurrency}`
+				mtdsp_AnnualRevenue.textContent = `${annualSalesValue} ${user.preferredCurrency}`
+				mtdsp_MonthlyRevenue.textContent = `${monthlySalesValue} ${user.preferredCurrency}`
 				
 				let totalFundsValue = 0.0 
 				
@@ -9916,8 +10058,8 @@ async function loadPerformanceConsole(){
 				let outputsValue = purchasesValue + withdrawalsValue
 				let difference = inputsValue - outputsValue
 				
-				mtdsp_availFunds.innerHTML = `${difference} ${user.preferredCurrency}`
-				mtdsp_availFundsValue.innerHTML = `${difference} ${user.preferredCurrency}`
+				mtdsp_availFunds.textContent = `${difference} ${user.preferredCurrency}`
+				mtdsp_availFundsValue.textContent = `${difference} ${user.preferredCurrency}`
 				
 				mtdspProdOptOneBtn.click()
 				
@@ -9976,8 +10118,8 @@ async function loadPerformanceConsole(){
 				totalSalesValue = totalSalesValue + conversion
 			}
 		})
-		mtdsp_AnnualRevenue.innerHTML = `${annualSalesValue} ${user.preferredCurrency}`
-		mtdsp_MonthlyRevenue.innerHTML = `${monthlySalesValue} ${user.preferredCurrency}`
+		mtdsp_AnnualRevenue.textContent = `${annualSalesValue} ${user.preferredCurrency}`
+		mtdsp_MonthlyRevenue.textContent = `${monthlySalesValue} ${user.preferredCurrency}`
 		
 		withdrawals.forEach(async(withdrawal)=>{
 			if(withdrawal.currency === adminData.preferredCurrency){					
@@ -9992,8 +10134,8 @@ async function loadPerformanceConsole(){
 		let outputsValue = withdrawalsValue
 		let difference = inputsValue - outputsValue
 		
-		mtdsp_availFunds.innerHTML = `${difference} ${adminData.preferredCurrency}`
-		mtdsp_availFundsValue.innerHTML = `${difference} ${adminData.preferredCurrency}`
+		mtdsp_availFunds.textContent = `${difference} ${adminData.preferredCurrency}`
+		mtdsp_availFundsValue.textContent = `${difference} ${adminData.preferredCurrency}`
 			
 		mtdspAdminOptOneBtn.click()
 		
@@ -10010,10 +10152,10 @@ async function prepareEventViewer(){
 		
 		await loadEventVideo(videoPlayer,event.id)
 		
-		eventNameText.innerHTML = event.name
+		eventNameText.textContent = event.name
 		eventDescriptionText.innerHTMP = event.description 
-		eventTicketPrice.innerHTML = `0.0 ${event.currency}`
-		eventLocationText.innerHTML = event.location
+		eventTicketPrice.textContent = `0.0 ${event.currency}`
+		eventLocationText.textContent = event.location
 		
 	}catch(error){
 		console.log(error)
@@ -10471,7 +10613,7 @@ freeBeatSwitch.addEventListener("click",()=>{
 		freeBeatUpload = true
 		actualPriceSection.style.display = "none"
 		untaggedInputSection.style.display = "none"
-		taggedHeader.innerHTML = "Select Free Beat MP3"
+		taggedHeader.textContent = "Select Free Beat MP3"
 		setTimeout(()=>{			
 			freeBeatIndicator.style["color"] = "#b88b45"
 			setTimeout(()=>{
@@ -10485,7 +10627,7 @@ freeBeatSwitch.addEventListener("click",()=>{
 		freeBeatUpload = false
 		actualPriceSection.style.display = "none"
 		untaggedInputSection.style.display = "none"
-		taggedHeader.innerHTML = "Select Tagged Instrumental"
+		taggedHeader.textContent = "Select Tagged Instrumental"
 		setTimeout(()=>{			
 			freeBeatIndicator.style["color"] = "grey"
 			setTimeout(()=>{
@@ -10648,7 +10790,7 @@ nextAdBtn.addEventListener("click",()=>{
 		}
 		closeBtn.style.display = "block"
 		nextAdBtn.style.display = "none"
-		getItNowBtn.innerHTML = "View Events"
+		getItNowBtn.textContent = "View Events"
 	}
 })
 
@@ -10886,9 +11028,9 @@ audioPlayer.addEventListener("timeupdate", (event)=>{
 	var cursec = Math.floor(audioPlayer.currentTime - (curmin *60));
 	
 	if(cursec > 9){		
-		playerTime.innerHTML = "0"+curmin + ":"+ cursec + "/" + "0" + durmin + ":"+ dursec;
+		playerTime.textContent = "0"+curmin + ":"+ cursec + "/" + "0" + durmin + ":"+ dursec;
 	}else{
-		playerTime.innerHTML = "0"+curmin + ":"+ "0"+cursec + "/" + "0" + durmin + ":"+ dursec;
+		playerTime.textContent = "0"+curmin + ":"+ "0"+cursec + "/" + "0" + durmin + ":"+ dursec;
 	}
 	
 	if(Math.floor(audioPlayer.currentTime) == 30){
@@ -10917,7 +11059,7 @@ videoPlayer.addEventListener("timeupdate", () => {
 	const curmin = String(Math.floor(currentTime / 60)).padStart(2, "0");
 	const cursec = String(Math.floor(currentTime % 60)).padStart(2, "0");
 	
-	playerTime.innerHTML = `${curmin}:${cursec}/${durmin}:${dursec}`;
+	playerTime.textContent = `${curmin}:${cursec}/${durmin}:${dursec}`;
 	
 	if (Math.floor(currentTime) === 30 && !playCounted) {
 		playCounted = true;
@@ -10994,44 +11136,7 @@ tplOne.addEventListener("click", ()=>{
 	},300)
 	
 })
-tplOneBtn.addEventListener("click", ()=>{
-	beatListActive = true
-	trackListActive = false
-	resetAudioPlayer()
-	//set primary
-	tplOne.style.background = "#b78b44"
-	tplOneBtn.src = "Images/beats_active.png"
-	tplOneText.style.color = "white"
-	//reset others
-	tplTwo.style.background = "none"
-	tplTwoBtn.src = "Images/tracks_inactive.png"
-	tplTwoText.style.color = "#b78b44"
-	openLoader()
-	setTimeout(()=>{
-		setDisplayedPlaylists(1)
-		loadMainPlaylist(false,1)
-		closeLoader()
-	},300)
-})
-tplOneText.addEventListener("click", ()=>{
-	beatListActive = true
-	trackListActive = false
-	resetAudioPlayer()
-	//set primary
-	tplOne.style.background = "#b78b44"
-	tplOneBtn.src = "Images/beats_active.png"
-	tplOneText.style.color = "white"
-	//reset others
-	tplTwo.style.background = "none"
-	tplTwoBtn.src = "Images/tracks_inactive.png"
-	tplTwoText.style.color = "#b78b44"
-	openLoader()
-	setTimeout(()=>{
-		setDisplayedPlaylists(1)
-		loadMainPlaylist(false,1)
-		closeLoader()
-	},300)
-})
+
 tplTwo.addEventListener("click", ()=>{
 	beatListActive = false
 	trackListActive = true
@@ -11051,44 +11156,7 @@ tplTwo.addEventListener("click", ()=>{
 		closeLoader()
 	},300)
 })
-tplTwoBtn.addEventListener("click", ()=>{
-	beatListActive = false
-	trackListActive = true
-	resetAudioPlayer()
-	//set primary
-	tplTwo.style.background = "#b78b44"
-	tplTwoBtn.src = "Images/tracks_active.png"
-	tplTwoText.style.color = "white"
-	//reset others
-	tplOne.style.background = "none"
-	tplOneBtn.src = "Images/beats_inactive.png"
-	tplOneText.style.color = "#b78b44"
-	openLoader()
-	setTimeout(()=>{
-		setDisplayedPlaylists(2)
-		loadMainPlaylist(false,2)
-		closeLoader()
-	},300)
-})
-tplTwoText.addEventListener("click", ()=>{
-	beatListActive = false
-	trackListActive = true
-	resetAudioPlayer()
-	//set primary
-	tplTwo.style.background = "#b78b44"
-	tplTwoBtn.src = "Images/tracks_active.png"
-	tplTwoText.style.color = "white"
-	//reset others
-	tplOne.style.background = "none"
-	tplOneBtn.src = "Images/beats_inactive.png"
-	tplOneText.style.color = "#b78b44"
-	openLoader()
-	setTimeout(()=>{
-		setDisplayedPlaylists(2)
-		loadMainPlaylist(false,2)
-		closeLoader()
-	},300)
-})
+
 /*Client Button Management*/
 
 clientOptOne.addEventListener("click",()=>{
@@ -11226,48 +11294,7 @@ clientOptTwoText.addEventListener("click",()=>{
 		})
 	}
 })
-clientOptThree.addEventListener("click",()=>{
-	//set primary
-	clientOptThree.style.background = "#b78b44"
-	clientOptThreeBtn.src = "Images/tracks_active.png"
-	clientOptThreeText.style.color = "white"
-	//reset others
-	clientOptOne.style.background = "none"
-	clientOptOneBtn.src = "Images/purchases_inactive.png"
-	clientOptOneText.style.color = "#b78b44"
-	clientOptTwo.style.background = "none"
-	clientOptTwoBtn.src = "Images/events_inactive.png"
-	clientOptTwoText.style.color = "#b78b44"
-	swapClientPages(1)
-})
-clientOptThreeBtn.addEventListener("click",()=>{
-	//set primary
-	clientOptThree.style.background = "#b78b44"
-	clientOptThreeBtn.src = "Images/tracks_active.png"
-	clientOptThreeText.style.color = "white"
-	//reset others
-	clientOptOne.style.background = "none"
-	clientOptOneBtn.src = "Images/purchases_inactive.png"
-	clientOptOneText.style.color = "#b78b44"
-	clientOptTwo.style.background = "none"
-	clientOptTwoBtn.src = "Images/events_inactive.png"
-	clientOptTwoText.style.color = "#b78b44"
-	swapClientPages(1)
-})
-clientOptThreeText.addEventListener("click",()=>{
-	//set primary
-	clientOptThree.style.background = "#b78b44"
-	clientOptThreeBtn.src = "Images/tracks_active.png"
-	clientOptThreeText.style.color = "white"
-	//reset others
-	clientOptOne.style.background = "none"
-	clientOptOneBtn.src = "Images/purchases_inactive.png"
-	clientOptOneText.style.color = "#b78b44"
-	clientOptTwo.style.background = "none"
-	clientOptTwoBtn.src = "Images/events_inactive.png"
-	clientOptTwoText.style.color = "#b78b44"
-	swapClientPages(1)
-})
+
 
 
 producerOptOne.addEventListener("click",()=>{
@@ -11612,15 +11639,15 @@ fmtSearch.addEventListener("click",async()=>{
 				fmtTicketAlert.style.display = "none"
 				if(confirmModeActive == true){
 					fmtTicketAlert.style.display = "block"
-					fmtTicketAlert.innerHTML = "Tap to confirm ticket"
+					fmtTicketAlert.textContent = "Tap to confirm ticket"
 				}else{
 					fmtTicketAlert.style.display = "block"
-					fmtTicketAlert.innerHTML = "Showing results for search:" + fmtInput.value
+					fmtTicketAlert.textContent = "Showing results for search:" + fmtInput.value
 				}
 				loadTicketList(tickets,ticketListView)
 			}else{
 				fmtTicketAlert.style.display = "block"
-				fmtTicketAlert.innerHTML = "No results found"
+				fmtTicketAlert.textContent = "No results found"
 			}
 		}else{
 			alert("Something went wrong. Please try again later")
@@ -11670,7 +11697,7 @@ newEventMenuBtn.addEventListener("click",()=>{
 
 changePasswordBtn.addEventListener("click",()=>{
 	credentialsEmail = userData.emailAddress
-	credIns.innerHTML = "Type in your password in the field below";
+	credIns.textContent = "Type in your password in the field below";
 	firstField.setAttribute("type","password")
 	firstField.setAttribute("placeholder","Password")
 	credentialsMode = 1
@@ -11679,7 +11706,7 @@ changePasswordBtn.addEventListener("click",()=>{
 })
 changeEmailAddressBtn.addEventListener("click",()=>{
 	credentialsEmail = userData.emailAddress
-	credIns.innerHTML = "Type in your password in the field below";
+	credIns.textContent = "Type in your password in the field below";
 	firstField.setAttribute("type","password")
 	firstField.setAttribute("placeholder","Password")
 	credentialsMode = 2
@@ -11688,7 +11715,7 @@ changeEmailAddressBtn.addEventListener("click",()=>{
 })
 changeMobileBtn.addEventListener("click",()=>{
 	credentialsEmail = userData.emailAddress
-	credIns.innerHTML = "Type in your password in the field below";
+	credIns.textContent = "Type in your password in the field below";
 	firstField.setAttribute("type","password")
 	firstField.setAttribute("placeholder","Password")
 	credentialsMode = 3
@@ -11697,7 +11724,7 @@ changeMobileBtn.addEventListener("click",()=>{
 })
 changeNameBtn.addEventListener("click",()=>{
 	credentialsEmail = userData.emailAddress
-	credIns.innerHTML = "Type in your password in the field below";
+	credIns.textContent = "Type in your password in the field below";
 	firstField.setAttribute("type","password")
 	firstField.setAttribute("placeholder","Password")
 	credentialsMode = 4
@@ -11706,7 +11733,7 @@ changeNameBtn.addEventListener("click",()=>{
 })
 changeUserBeatPriceBtn.addEventListener("click",()=>{
 	credentialsEmail = userData.emailAddress
-	credIns.innerHTML = "Type in your custom production service charge";
+	credIns.textContent = "Type in your custom production service charge";
 	changeUserPriceEngaged = true
 	openWithdrawalInput()
 	setTimeout(()=>{closeMainMenu()},1000)
@@ -11835,12 +11862,12 @@ clientTrackListDropDown.addEventListener("click",()=>{
 		let songs = xx.songs 
 		let newArray = songs.toReversed()
 		loadTracks(newArray,1,clientTrackList,true)
-		clientTrackListDropDownText.innerHTML = "Newest to Oldest"
+		clientTrackListDropDownText.textContent = "Newest to Oldest"
 	}else{
 		clientTrackListMode = 0
 		let songs = xx.songs 
 		loadTracks(songs,1,clientTrackList,true)
-		clientTrackListDropDownText.innerHTML = "Oldest to Newest"
+		clientTrackListDropDownText.textContent = "Oldest to Newest"
 	}
 	closeLoader()
 })
@@ -11851,12 +11878,12 @@ clientTrackListDropDownText.addEventListener("click",()=>{
 		let songs = xx.songs 
 		let newArray = songs.toReversed()
 		loadTracks(newArray,1,clientTrackList,true)
-		clientTrackListDropDownText.innerHTML = "Oldest to Newest"
+		clientTrackListDropDownText.textContent = "Oldest to Newest"
 	}else{
 		clientTrackListMode = 0
 		let songs = xx.songs 
 		loadTracks(songs,1,clientTrackList,true)
-		clientTrackListDropDownText.innerHTML = "Newest to Oldest"
+		clientTrackListDropDownText.textContent = "Newest to Oldest"
 	}
 	closeLoader()
 })
@@ -11865,11 +11892,11 @@ clientTrackListDropDown2.addEventListener("click",()=>{
 	if(clientCustomPurchasesMode == 0){
 		clientCustomPurchasesMode = 1
 		loadClientPurchases(true)
-		clientTrackListDropDownText2.innerHTML = "Newest to Oldest"
+		clientTrackListDropDownText2.textContent = "Newest to Oldest"
 	}else{
 		clientCustomPurchasesMode = 0
 		loadClientPurchases(false)
-		clientTrackListDropDownText2.innerHTML = "Oldest to Newest"
+		clientTrackListDropDownText2.textContent = "Oldest to Newest"
 	}
 	closeLoader()
 })
@@ -11878,11 +11905,11 @@ clientTrackListDropDownText2.addEventListener("click",()=>{
 	if(clientCustomPurchasesMode == 0){
 		clientCustomPurchasesMode = 1
 		loadClientPurchases(true)
-		clientTrackListDropDownText2.innerHTML = "Newest to Oldest"
+		clientTrackListDropDownText2.textContent = "Newest to Oldest"
 	}else{
 		clientCustomPurchasesMode = 0
 		loadClientPurchases(false)
-		clientTrackListDropDownText2.innerHTML = "Oldest to Newest"
+		clientTrackListDropDownText2.textContent = "Oldest to Newest"
 	}
 	closeLoader()
 })
@@ -11934,14 +11961,14 @@ completeSelectDate.addEventListener("click",()=>{
 		selectedDob.date = selectedDate,
 		selectedDob.month = selectedMonth
 		selectedDob.year = selectedYear
-		mainDateText.innerHTML = `${selectedDate}/${selectedMonth}/${selectedYear}`
+		mainDateText.textContent = `${selectedDate}/${selectedMonth}/${selectedYear}`
 		closeDateSelector()
 	}
 	if(uploadEventActive == true){
 		selectedEventDate.date = selectedDate,
 		selectedEventDate.month = selectedMonth
 		selectedEventDate.year = selectedYear
-		eventDateValue.innerHTML = `${selectedDate}/${selectedMonth}/${selectedYear}`
+		eventDateValue.textContent = `${selectedDate}/${selectedMonth}/${selectedYear}`
 		closeDateSelector()
 	}
 	if(performanceConsoleActive == true){
@@ -12019,21 +12046,21 @@ linkCopyBtn.addEventListener("click",()=>{
 	setTimeout(()=>{
 		linkCopyBtn.src = "Images/copy.png"		
 	},3000)
-	copyToClipboard(linkText.innerHTML)
+	copyToClipboard(linkText.textContent)
 })
 copyProdLinkBtn.addEventListener("click",()=>{
 	copyProdLinkBtn.src = "Images/checked.png"
 	setTimeout(()=>{
 		copyProdLinkBtn.src = "Images/copy.png"		
 	},3000)
-	copyToClipboard(copyProdLinkText.innerHTML)
+	copyToClipboard(copyProdLinkText.textContent)
 })
 copyClientLinkBtn.addEventListener("click",()=>{
 	copyClientLinkBtn.src = "Images/checked.png"
 	setTimeout(()=>{
 		copyClientLinkBtn.src = "Images/copy.png"		
 	},3000)
-	copyToClipboard(copyClientLinkText.innerHTML)
+	copyToClipboard(copyClientLinkText.textContent)
 })
 
 previewTrackBtn.addEventListener("click",()=>{
@@ -12054,19 +12081,19 @@ openInsSel.addEventListener("click",()=>{openVibeSelector(1)})
 selectGenderText.addEventListener("click",()=>{
 	if(selectedGender === "Male"){
 		selectedGender = "Female"
-		selectGenderText.innerHTML = selectedGender
+		selectGenderText.textContent = selectedGender
 	}else{
 		selectedGender = "Male"
-		selectGenderText.innerHTML = selectedGender
+		selectGenderText.textContent = selectedGender
 	}
 })
 selectGenderDropDown.addEventListener("click",()=>{
 	if(selectedGender === "Male"){
 		selectedGender = "Female"
-		selectGenderText.innerHTML = selectedGender
+		selectGenderText.textContent = selectedGender
 	}else{
 		selectedGender = "Male"
-		selectGenderText.innerHTML = selectedGender
+		selectGenderText.textContent = selectedGender
 	}
 })
 editProfileImage.addEventListener("click",()=>{
@@ -12134,11 +12161,11 @@ addNewBeatText3.addEventListener("click",()=>{
 
 producerOldestNewestDropDown.addEventListener("click",()=>{
 	
-	if(producerOldestNewestText.innerHTML === "Oldest to Newest"){
-		producerOldestNewestText.innerHTML = "Newest to Oldest"
+	if(producerOldestNewestText.textContent === "Oldest to Newest"){
+		producerOldestNewestText.textContent = "Newest to Oldest"
 		loadProducersBeats(true)
 	}else{
-		producerOldestNewestText.innerHTML = "Oldest to Newest"
+		producerOldestNewestText.textContent = "Oldest to Newest"
 		loadProducersBeats(false)
 	}
 	
@@ -12146,11 +12173,11 @@ producerOldestNewestDropDown.addEventListener("click",()=>{
 
 producerOldestNewestText.addEventListener("click",()=>{
 	
-	if(producerOldestNewestText.innerHTML === "Oldest to Newest"){
-		producerOldestNewestText.innerHTML = "Newest to Oldest"
+	if(producerOldestNewestText.textContent === "Oldest to Newest"){
+		producerOldestNewestText.textContent = "Newest to Oldest"
 		loadProducersBeats(true)
 	}else{
-		producerOldestNewestText.innerHTML = "Oldest to Newest"
+		producerOldestNewestText.textContent = "Oldest to Newest"
 		loadProducersBeats(false)
 	}
 	
@@ -12158,11 +12185,11 @@ producerOldestNewestText.addEventListener("click",()=>{
 
 producerTracksOldestNewestDropDown.addEventListener("click",()=>{
 	
-	if(producerTracksOldestNewestText.innerHTML === "Oldest to Newest"){
-		producerTracksOldestNewestText.innerHTML = "Newest to Oldest"
+	if(producerTracksOldestNewestText.textContent === "Oldest to Newest"){
+		producerTracksOldestNewestText.textContent = "Newest to Oldest"
 		loadProducersTracks(true)
 	}else{
-		producerTracksOldestNewestText.innerHTML = "Oldest to Newest"
+		producerTracksOldestNewestText.textContent = "Oldest to Newest"
 		loadProducersTracks(false)
 	}
 	
@@ -12170,11 +12197,11 @@ producerTracksOldestNewestDropDown.addEventListener("click",()=>{
 
 producerTracksOldestNewestText.addEventListener("click",()=>{
 	
-	if(producerTracksOldestNewestText.innerHTML === "Oldest to Newest"){
-		producerTracksOldestNewestText.innerHTML = "Newest to Oldest"
+	if(producerTracksOldestNewestText.textContent === "Oldest to Newest"){
+		producerTracksOldestNewestText.textContent = "Newest to Oldest"
 		loadProducersTracks(true)
 	}else{
-		producerTracksOldestNewestText.innerHTML = "Oldest to Newest"
+		producerTracksOldestNewestText.textContent = "Oldest to Newest"
 		loadProducersTracks(false)
 	}
 	
@@ -12182,11 +12209,11 @@ producerTracksOldestNewestText.addEventListener("click",()=>{
 
 producerSalesOldestNewestDropDown.addEventListener("click",()=>{
 	
-	if(producerSalesOldestNewestText.innerHTML === "Oldest to Newest"){
-		producerSalesOldestNewestText.innerHTML = "Newest to Oldest"
+	if(producerSalesOldestNewestText.textContent === "Oldest to Newest"){
+		producerSalesOldestNewestText.textContent = "Newest to Oldest"
 		loadProducerSales(true)
 	}else{
-		producerSalesOldestNewestText.innerHTML = "Oldest to Newest"
+		producerSalesOldestNewestText.textContent = "Oldest to Newest"
 		loadProducerSales(false)
 	}
 	
@@ -12194,11 +12221,11 @@ producerSalesOldestNewestDropDown.addEventListener("click",()=>{
 
 producerSalesOldestNewestText.addEventListener("click",()=>{
 	
-	if(producerSalesOldestNewestText.innerHTML === "Oldest to Newest"){
-		producerSalesOldestNewestText.innerHTML = "Newest to Oldest"
+	if(producerSalesOldestNewestText.textContent === "Oldest to Newest"){
+		producerSalesOldestNewestText.textContent = "Newest to Oldest"
 		loadProducerSales(true)
 	}else{
-		producerSalesOldestNewestText.innerHTML = "Oldest to Newest"
+		producerSalesOldestNewestText.textContent = "Oldest to Newest"
 		loadProducerSales(false)
 	}
 	
@@ -12209,14 +12236,14 @@ browseTagged.addEventListener("click",()=>{
 })
 
 taggedFile.addEventListener("change",()=>{
-	taggedFileName.innerHTML = taggedFile.files[0].name
+	taggedFileName.textContent = taggedFile.files[0].name
 })
 
 browseUntagged.addEventListener("click",()=>{
 	untaggedFile.click()
 })
 untaggedFile.addEventListener("change",()=>{
-	untaggedFileName.innerHTML = untaggedFile.files[0].name
+	untaggedFileName.textContent = untaggedFile.files[0].name
 })
 fileUploadBtn.addEventListener("click",()=>{
 	if(checkUploadForm() == true){		
@@ -12290,6 +12317,24 @@ fileUploadBtn.addEventListener("click",()=>{
 
 										beatUploadActive = false
 										openProcessCompleteWindow("Your beat has been uploaded successfully.</br>Below is your unique track link. Use this link whenever you want to promote your track", response.track.link)
+										userData = await getUserData(userData.userId)
+										manageConvergence(userData)
+										prodBeatListActive = true
+										prodTrackListActive = false
+										producerOptOne.style.background = "#b78b44"
+										producerOptOneBtn.src = "Images/catalogue_active.png"
+										producerOptOneText.style.color = "white"
+										//reset others
+										producerOptTwo.style.background = "none"
+										producerOptTwoBtn.src = "Images/purchases_inactive.png"
+										producerOptTwoText.style.color = "white"
+										producerOptThree.style.background = "none"
+										producerOptThreeBtn.src = "Images/events_inactive.png"
+										producerOptThreeText.style.color = "white"
+										producerOptFour.style.background = "none"
+										producerOptFourBtn.src = "Images/tracks_inactive.png"
+										producerOptFourText.style.color = "white"
+										swapProducerPages(2)
 										setTimeout(()=>{
 											closeLoader()
 										},400)
@@ -12349,7 +12394,7 @@ fileUploadBtn.addEventListener("click",()=>{
 								"plays":0,
 								"value":beatPriceInput.value,
 								"currency":selectedCurrency,
-								"freeBeat":true,
+								"freeBeat":false,
 								"link":null,
 								"beat":true,
 								"genre":genreInput.value,
@@ -12404,18 +12449,34 @@ fileUploadBtn.addEventListener("click",()=>{
 										
 										if(sendUntaggedRes.status === "success"){
 											beatUploadActive = false
+											
 											openProcessCompleteWindow("Your beat has been uploaded successfully.</br>Below is your unique beat link. Use it whenever you want to promote your beat." ,response.track.link)
 											setTimeout(()=>{
 												closeLoader()
 												setTimeout(async()=>{
 													
-													if(currentIndex == 1){
 														let newUserData = await getUserData(userData.userId)
-														loadProducerProfile(newUserData)
-													}else{
-														let newUserData = await getUserData(userData.userId)
-														loadClientProfile(newUserData)
-													}
+														userData = newUserData
+														manageConvergence(newUserData)
+														prodBeatListActive = true
+														prodTrackListActive = false
+														producerOptOne.style.background = "#b78b44"
+														producerOptOneBtn.src = "Images/catalogue_active.png"
+														producerOptOneText.style.color = "white"
+														//reset others
+														producerOptTwo.style.background = "none"
+														producerOptTwoBtn.src = "Images/purchases_inactive.png"
+														producerOptTwoText.style.color = "white"
+														producerOptThree.style.background = "none"
+														producerOptThreeBtn.src = "Images/events_inactive.png"
+														producerOptThreeText.style.color = "white"
+														producerOptFour.style.background = "none"
+														producerOptFourBtn.src = "Images/tracks_inactive.png"
+														producerOptFourText.style.color = "white"
+														swapProducerPages(2)
+														setTimeout(()=>{
+															closeLoader()
+														},400)
 													
 												},700)
 											},400)
@@ -12458,7 +12519,7 @@ fileUploadBtn.addEventListener("click",()=>{
 							
 							let form = new FormData()
 							form.append("file",taggedFile.files[0])
-							form.append("userData".JSON.stringify(userData))
+							form.append("userData",JSON.stringify(userData))
 							
 							
 							
@@ -12473,14 +12534,15 @@ fileUploadBtn.addEventListener("click",()=>{
 								"plays":0,
 								"value":null,
 								"currency":null,
-								"freeBeat":true,
+								"freeBeat":false,
 								"link":null,
 								"beat":false,
 								"genre":genreInput.value,
 								"datePurchased":serverTime,
 								"clientId":null,
 								"objectType":1,
-								"artworkId":null
+								"artworkId":null,
+								"downloads":0
 							}
 							
 							let request = await fetch("/upload-track-data/"+userData.userId,{
@@ -12513,20 +12575,48 @@ fileUploadBtn.addEventListener("click",()=>{
 									if(status === "success"){
 										
 										beatUploadActive = false
+										
+										userData = await getUserData(userData.userId)
+										
 										openProcessCompleteWindow("Your track has been uploaded successfully.</br>Below is your unique track link. Use it whenever you want to promote your track.", response.track.link)
 										setTimeout(()=>{
 											closeLoader()
 											setTimeout(()=>{
-												
+												manageConvergence(userData)
 												if(currentIndex == 1){
-													if(beatUploadActive == true){
-														producerOptOne.click()
-													}else{
-														producerOptFour.click()
-													}
+													prodBeatListActive = false
+													prodTrackListActive = true
+													producerOptFour.style.background = "#b78b44"
+													producerOptFourBtn.src = "Images/tracks_active.png"
+													producerOptFourText.style.color = "white"
+													//reset others
+													producerOptTwo.style.background = "none"
+													producerOptTwoBtn.src = "Images/purchases_inactive.png"
+													producerOptTwoText.style.color = "white"
+													producerOptOne.style.background = "none"
+													producerOptOneBtn.src = "Images/catalogue_inactive.png"
+													producerOptOneText.style.color = "white"
+													producerOptThree.style.background = "none"
+													producerOptThreeBtn.src = "Images/events_inactive.png"
+													producerOptThreeText.style.color = "white"
+													swapProducerPages(1)
+													
 												}else{
-													clientOptThree.click()
+													//set primary
+													clientOptThree.style.background = "#b78b44"
+													clientOptThreeBtn.src = "Images/tracks_active.png"
+													clientOptThreeText.style.color = "white"
+													//reset others
+													clientOptOne.style.background = "none"
+													clientOptOneBtn.src = "Images/purchases_inactive.png"
+													clientOptOneText.style.color = "#b78b44"
+													clientOptTwo.style.background = "none"
+													clientOptTwoBtn.src = "Images/events_inactive.png"
+													clientOptTwoText.style.color = "#b78b44"
+													swapClientPages(1)
 												}
+												
+												
 												
 											},700)
 										},400)
@@ -12569,6 +12659,21 @@ fileUploadBtn.addEventListener("click",()=>{
 		},500)
 	}
 })
+
+async function getSingleTrackData(trackId){
+	let output = null 
+	try{
+		let req = await fetch("/get-single-track-data/"+trackId)
+		let res = await req.json()
+		let status = res.status 
+		if(status === "success"){
+			output = res.data
+		}
+	}catch(error){
+		console.log(error)
+	}
+	return output
+}
 
 uploadCurrencyDropDown.addEventListener("click",()=>{
 	openCurrencySelector()
@@ -12651,7 +12756,7 @@ evmOnex.addEventListener("click",()=>{
 		evmOneBtnx.src = "Images/diamond_vip_active.png"
 		evmOneTextx.style.color = "white"
 		globalTicketPrices.vvip = 0.0
-		ticketClassCategoryText.innerHTML = "VVIP"
+		ticketClassCategoryText.textContent = "VVIP"
 		ticketCatMode = 2
 	}else{
 		vvipActive = false
@@ -12668,7 +12773,7 @@ evmOneBtnx.addEventListener("click",()=>{
 		evmOneBtnx.src = "Images/diamond_vip_active.png"
 		evmOneTextx.style.color = "white"
 		globalTicketPrices.vvip = 0.0
-		ticketClassCategoryText.innerHTML = "VVIP"
+		ticketClassCategoryText.textContent = "VVIP"
 		ticketCatMode = 2
 	}else{
 		vvipActive = false
@@ -12685,7 +12790,7 @@ evmOneTextx.addEventListener("click",()=>{
 		evmOneBtnx.src = "Images/diamond_vip_active.png"
 		evmOneTextx.style.color = "white"
 		globalTicketPrices.vvip = 0.0
-		ticketClassCategoryText.innerHTML = "VVIP"
+		ticketClassCategoryText.textContent = "VVIP"
 		ticketCatMode = 2
 	}else{
 		vvipActive = false
@@ -12703,7 +12808,7 @@ evmTwox.addEventListener("click",()=>{
 		evmOneBtnx.src = "Images/vip_active.png"
 		evmOneTextx.style.color = "white"
 		globalTicketPrices.vip = 0.0
-		ticketClassCategoryText.innerHTML = "VIP"
+		ticketClassCategoryText.textContent = "VIP"
 		ticketCatMode = 1
 	}else{
 		vipActive = false
@@ -12720,7 +12825,7 @@ evmTwoBtnx.addEventListener("click",()=>{
 		evmOneBtnx.src = "Images/vip_active.png"
 		evmOneTextx.style.color = "white"
 		globalTicketPrices.vip = 0.0
-		ticketClassCategoryText.innerHTML = "VIP"
+		ticketClassCategoryText.textContent = "VIP"
 		ticketCatMode = 1
 	}else{
 		vipActive = false
@@ -12737,7 +12842,7 @@ evmTwoTextx.addEventListener("click",()=>{
 		evmTwoBtnx.src = "Images/vip_active.png"
 		evmTwoTextx.style.color = "white"
 		globalTicketPrices.vip = 0.0
-		ticketClassCategoryText.innerHTML = "VIP"
+		ticketClassCategoryText.textContent = "VIP"
 		ticketCatMode = 1
 	}else{
 		vipActive = false
@@ -12755,7 +12860,7 @@ evmThreex.addEventListener("click",()=>{
 		evmThreeBtnx.src = "Images/oridnary_active.png"
 		evmThreeTextx.style.color = "white"
 		globalTicketPrices.ordinary = 0.0
-		ticketClassCategoryText.innerHTML = "Ordinary"
+		ticketClassCategoryText.textContent = "Ordinary"
 		ticketCatMode = 0
 	}else{
 		ordinaryActive = false
@@ -12772,7 +12877,7 @@ evmThreeBtnx.addEventListener("click",()=>{
 		evmThreeBtnx.src = "Images/oridnary_active.png"
 		evmThreeTextx.style.color = "white"
 		globalTicketPrices.ordinary = 0.0
-		ticketClassCategoryText.innerHTML = "Ordinary"
+		ticketClassCategoryText.textContent = "Ordinary"
 		ticketCatMode = 0
 	}else{
 		ordinaryActive = false
@@ -12790,7 +12895,7 @@ evmThreeTextx.addEventListener("click",()=>{
 		evmThreeTextx.style.color = "white"
 		globalTicketPrices.ordinary = 0.0
 		ticketClassPriceInputx.value = 0.0
-		ticketClassCategoryText.innerHTML = "Ordinary"
+		ticketClassCategoryText.textContent = "Ordinary"
 		ticketCatMode = 0
 	}else{
 		ordinaryActive = false
@@ -12807,11 +12912,11 @@ ticketClassCategoryDropDown.addEventListener("click",()=>{
 	if(ticketCatMode == 0){
 		if(globalTicketPrices.vip != null){
 			ticketCatMode = 1
-			ticketClassCategoryText.innerHTML = "VIP"
+			ticketClassCategoryText.textContent = "VIP"
 			ticketClassPriceInputx.value = globalTicketPrices.vip
 		}else if(globalTicketPrices.vvip != null){
 			ticketCatMode = 2
-			ticketClassCategoryText.innerHTML = "VVIP"
+			ticketClassCategoryText.textContent = "VVIP"
 			ticketClassPriceInputx.value = globalTicketPrices.vvip
 		}else{
 			alert("Activate ticket classes to add prices")
@@ -12820,11 +12925,11 @@ ticketClassCategoryDropDown.addEventListener("click",()=>{
 	if(ticketCatMode == 1){
 		if(globalTicketPrices.vvip != null){
 			ticketCatMode = 2
-			ticketClassCategoryText.innerHTML = "VVIP"
+			ticketClassCategoryText.textContent = "VVIP"
 			ticketClassPriceInputx.value = globalTicketPrices.vvip
 		}else if(globalTicketPrices.ordinary != null){
 			ticketCatMode = 0
-			ticketClassCategoryText.innerHTML = "Ordinary"
+			ticketClassCategoryText.textContent = "Ordinary"
 			ticketClassPriceInputx.value = globalTicketPrices.ordinary
 		}else{
 			alert("Activate ticket classes to add prices")
@@ -12833,11 +12938,11 @@ ticketClassCategoryDropDown.addEventListener("click",()=>{
 	if(ticketCatMode == 2){
 		if(globalTicketPrices.vvip != null){
 			ticketCatMode = 1
-			ticketClassCategoryText.innerHTML = "VIP"
+			ticketClassCategoryText.textContent = "VIP"
 			ticketClassPriceInputx.value = globalTicketPrices.vip
 		}else if(globalTicketPrices.ordinary != null){
 			ticketCatMode = 0
-			ticketClassCategoryText.innerHTML = "Ordinary"
+			ticketClassCategoryText.textContent = "Ordinary"
 			ticketClassPriceInputx.value = globalTicketPrices.ordinary
 		}else{
 			alert("Activate ticket classes to add prices")
@@ -12882,10 +12987,10 @@ ticketClassPriceInputx.addEventListener("change",()=>{
 eventVideoInput.addEventListener("change",()=>{
 	
 	if(eventVideoInput.files[0]){
-		vidFileName.innerHTML = `${eventVideoInput.files[0].name}`
+		vidFileName.textContent = `${eventVideoInput.files[0].name}`
 		// Convert bytes to MB (binary standard)
 		const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
-		vidSize.innerHTML = `${sizeInMB} MB`
+		vidSize.textContent = `${sizeInMB} MB`
 		uploadedVideoSection.style.display = "block"
 	}else{
 		uploadedVideoSection.style.display = "none"
@@ -13107,6 +13212,7 @@ startEventVideo.addEventListener("click",()=>{
 })
 
 closeMainMenuBtn.addEventListener("click",closeMainMenu)
+closeMainMenuBtn2.addEventListener("click",closeCustomMenu)
 
 completeCustomOrder.addEventListener("click",()=>{
 	generateSingleBeatOrder()
@@ -13157,6 +13263,12 @@ startMarketingIcon.addEventListener("click",()=>{
 		}
 	},1000)
 })
+shopCartProceed.addEventListener("click",async()=>{
+	await generateShoppingCartOrder()
+	openPaymentWindow(1)
+})
+
+
 _nextYearBtn.addEventListener("click",()=>{YearSelectorHandler(true)})
 _prevYearBtn.addEventListener("click",()=>{YearSelectorHandler(false)})
 _prevPerfCategoryBtn.addEventListener("click",()=>{

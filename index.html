@@ -44,7 +44,6 @@
 						</div>
 					</div>
 					
-					<p class="rit" id="resultIndicator">Showing results for ...</p>
 					
 					<div class="addSection">
 						<div class="adx1" style="float:left; width: 100%; margin-top: 3%">
@@ -69,6 +68,7 @@
 					
 					<p class="main-playlist-header" id="mainPoolHeader">All Tracks</p>
 					<div id="beatListSection"></div>
+					<p class="rit" id="resultIndicator">Showing results for ...</p>
 					
 				</div>
 				<div id="customBeatStore"  class="windowDsp">
@@ -216,8 +216,14 @@
 									<p id="oldestNewestText4">Oldest to Newest</p>
 								</div>
 							</div>
+							<p class="main-playlist-header" id="prodCatHeader">Catalogue</p>
 							<p id="cblnr3" class="rit">No results available</p>
 							<div id="cbl2" class="prodDspWindow">
+								
+							</div>
+							<p class="main-playlist-header" id="prodFreeBeatHeader">Free Beats</p>
+							<p id="cblnr3x" class="rit">No results available</p>
+							<div id="cbl2free" class="prodDspWindow">
 								
 							</div>
 						</div>
@@ -420,6 +426,7 @@
 						<img id="linkCopyBtn_xx_client" class="linkCopyBtn2" src="Images/copy.png"/>
 					</div>
 					<img id="buyBeatsRightNow" class="promptBeatsBanner" src="Images/buyBeatsBanner.png"/>
+					<img id="exitUserProfile" class="previousPage" src="Images/back.png"/>
 					<div class="reportPanel" id="clientReportPanel">
 						
 							<div class="widthdraw-funds-cont"  onclick="withdrawFunds()" id="client-withdraw-btn">
@@ -446,10 +453,7 @@
 							<img id="clientOptTwoBtn" class="client-option-icon" src="Images/events_inactive.png"/>
 							<p id="clientOptTwoText" class="client-option-text">Events</p>
 						</div>
-						<div  id="clientOptThree" class="client-option-object">
-							<img id="clientOptThreeBtn" class="client-option-icon" src="Images/tracks_inactive.png"/>
-							<p id="clientOptThreeText" class="client-option-text">My Music</p>
-						</div>
+						
 						
 					</div>
 					<div class="clientWindowDsp" id="client-history-list">
@@ -477,22 +481,7 @@
 							
 						</div>
 					</div>
-					<div class="clientWindowDsp" id="cataloguePanel">
-						<div id="addNewTrackSect">
-							<img id="addNewTrackBtnx" src="Images/addTrack.png"/>
-							<p id="addNewTrackTextx">Add New Track</p>
-						</div>
-						<div id="client-category-section">
 					
-							<img id="client-cat-drop-downx" src="Images/down.png"/>
-							<p id="client-cat-textx">Oldest To Newest</p> 
-						
-						</div>
-						<p id="ctl1" class="rit">No results available</p>
-						<div id="clientTrackList">
-							
-						</div>
-					</div>
 				</div>
 				
 				<div id="specificBeatWindow"  class="windowDsp">
@@ -620,13 +609,15 @@
 					</ul>
 				</div>
 				<div id="customMenus">
+					<img id="closeMainMenu2" src="Images/close.png" />
 					<ul id="cartMenu" class="menuHolder">
 						<li class="menu-item">Remove track</li>
 					</ul>
 					<ul id="producerTrackMenu" class="menuHolder">
+						<li id="downloadSingleTrack" class="menu-item">Download track</li>
 						<li id="deleteSingleTrack" class="menu-item">Delete track</li>
-						<li class="menu-item">Change track details</li>
-						<li class="menu-item">Boost Plays</li>
+						<li id="adjustSingleTrack" class="menu-item">Change track details</li>
+						<li id="boostSingleTrack"class="menu-item">Boost Plays</li>
 					</ul>
 					<ul id="quickDownloadMenu" class="menuHolder">
 						<li id="quick_download" class="menu-item">Download Song</li>

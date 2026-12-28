@@ -313,7 +313,7 @@ body{
 	margin-top: 2%;
 	margin-left: 44%;
 	margin-right: 44%;
-	font-size: 1.2rem
+	font-size: 0.8rem;
 }
 #lipilaLogo{
 	width: 13%;
@@ -333,6 +333,13 @@ body{
 	margin-left: 10%;
 }
 #closeMainMenu{
+	float: left;
+	margin-top: 4%;
+	margin-left: 46%;
+	margin-bottom: 2%;
+	width: 37px;
+}
+#closeMainMenu2{
 	float: left;
 	margin-top: 4%;
 	margin-left: 46%;
@@ -483,7 +490,9 @@ body{
 }
 .prodDspWindow{
 	float: left;
-	width: 100%
+	width: 100%;
+	margin-bottom: 3%;
+	margin-top: 1%;
 }
 #producerUploadedBeatListSection{
 	float:left;
@@ -1285,7 +1294,7 @@ addTrackText2{
 
 .windowDsp{
 	width:100%;
-	height: 85.3%;
+	height: 80.3%;
 	position:fixed;
 	z-index: 12;
 	margin-left: -2px;
@@ -1513,6 +1522,7 @@ addTrackText2{
 	float:left;
 	width: 100%;
 	margin-top: 0.8%;
+	margin-bottom: 12%;
 }
 #topBeatListSection{
 	float:left;
@@ -4445,7 +4455,7 @@ float:left;
 }
 
 #clientOptOne{
-	margin-left: 29%;
+	margin-left: 38%;
 }
 #clientOptTwoText{
 	margin-top: 30px;
@@ -5738,6 +5748,13 @@ body{
 	margin-top: 1%
 }
 #closeMainMenu{
+	float: left;
+	margin-top: 8%;
+	margin-left: 47%;
+	margin-bottom: 2%;
+	width: 24px
+}
+#closeMainMenu2{
 	float: left;
 	margin-top: 8%;
 	margin-left: 47%;
