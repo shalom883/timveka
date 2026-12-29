@@ -844,8 +844,8 @@
 						<p class="eventLabelHeader">Type in a brief description of your event</p>
 						<textarea id="eventDesc"></textarea>
 						<input id="eventLocation" class="inputField" placeholder="Location"/>
-						<input id="eventArtworkSmall" accept=".png,.jpg,.JPEG" hidden/>
-						<input id="eventArtworkLarge" accept=".png,.jpg,.JPEG" hidden/>
+						<input id="eventArtworkSmall" type="file" accept=".png,.jpg,.JPEG" hidden/>
+						<input id="eventArtworkLarge" type="file" accept=".png,.jpg,.JPEG" hidden/>
 						<p class="eventLabelHeader">Select artwork (500 x 500) (Small)</p>
 						<img id="eventArtworkSmallDsp" src="Images/xxt2.png"/>
 						<p class="eventLabelHeader">Select artwork (16:9) (Large)</p>
@@ -856,7 +856,7 @@
 						<p id="eventDateIns">Tap to select event date</p>
 						
 						<div id="addFileSect">
-							<input id="eventVideoInput" accept=".mp4" hidden/>
+							<input id="eventVideoInput" type="file" accept=".mp4" hidden/>
 							<img id="addEventVideoBtn" src="Images/addgeneral.png"/>
 							<p id="addEventVideoText">Add Video File</p>
 						</div>
@@ -874,7 +874,8 @@
 							<p id="vidDateUploaded" class="file-uploaded-date">Uploaded on dd/mm/yyyy</p>
 						
 						</div>
-						<p class="eventLabelHeader">Select Ticket Classes Available</p>
+						<p class="eventLabelHeader">Tap/Click on ticket type to set price</p>
+						<p class="eventLabelHeaderIns">Leave price blank if you are not offering tickets of the selected category</p>
 						<div id="ticket-class-holder">
 							<div  id="evmOnex" class="ticket-class-object">
 								<img id="evmOneBtnx" class="ticket-class-icon" src="Images/diamond_vip_inactive.png"/>
@@ -890,11 +891,6 @@
 							</div>
 						</div>
 						<div id="ticketClassPriceInput">
-						
-							<div id="ticketClassCategorySect">
-								<img id="ticketClassCategoryDropDown" src="Images/down.png"/>
-								<p id="ticketClassCategoryText">Ordinary</p>
-							</div>
 							
 							<div id="ticketClassPriceSect">
 								<input id="ticketClassPriceInputx" />

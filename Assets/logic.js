@@ -24,7 +24,7 @@ let selectedTransactionDate = {
 	"year":null
 }
 
-let ticketCatMode = 0
+let ticketCatMode = -1
 
 let globalTicketPrices = {
 	"vvip":null,
@@ -43,6 +43,8 @@ let vipActive = false
 let ordinaryActive = false
 
 let spBeatEvent = false
+
+let addEventEngaged = false
 
 let orderBeatEngaged = false
 let uploadedBeatArtwork = null
@@ -690,24 +692,30 @@ const eventVideoInput = document.getElementById("eventVideoInput")
 const addEventVideoBtn = document.getElementById("addEventVideoBtn")
 const addEventVideoText = document.getElementById("addEventVideoText")
 const uploadedVideoSection = document.getElementById("files-availablex")
-const vidFileName = document.getElementById("vidFileNavidDateUploadedme")
+const vidFileName = document.getElementById("vidFileName")
 const vidSize = document.getElementById("vidDateUploaded")
+
+eventArtworkSmallDsp.addEventListener("click",()=>{eventArtworkSmall.click()})
+eventArtworkLargeDsp.addEventListener("click",()=>{eventArtworkLarge.click()})
+eventArtworkSmall.addEventListener("change",()=>{
+	eventArtworkSmallDsp.src = URL.createObjectURL(eventArtworkSmall.files[0])
+})
+eventArtworkLarge.addEventListener("change",()=>{
+	eventArtworkLargeDsp.src = URL.createObjectURL(eventArtworkLarge.files[0])
+})
 //VVIP
 const evmOnex = document.getElementById("evmOnex")
 const evmOneBtnx = document.getElementById("evmOneBtnx")
 const evmOneTextx = document.getElementById("evmOneTextx")
 //VIP
-const evmTwox = document.getElementById("evmOnex")
-const evmTwoBtnx = document.getElementById("evmOneBtnx")
-const evmTwoTextx = document.getElementById("evmOneTextx")
+const evmTwox = document.getElementById("evmTwox")
+const evmTwoBtnx = document.getElementById("evmTwoBtnx")
+const evmTwoTextx = document.getElementById("evmTwoTextx")
 
 //Ordinary
-const evmThreex = document.getElementById("evmOnex")
-const evmThreeBtnx = document.getElementById("evmOneBtnx")
-const evmThreeTextx = document.getElementById("evmOneTextx")
-
-const ticketClassCategoryDropDown = document.getElementById("ticketClassCategoryDropDown")
-const ticketClassCategoryText = document.getElementById("ticketClassCategoryText")
+const evmThreex = document.getElementById("evmThreex")
+const evmThreeBtnx = document.getElementById("evmThreeBtnx")
+const evmThreeTextx = document.getElementById("evmThreeTextx")
 
 const ticketClassPriceInputx = document.getElementById("ticketClassPriceInputx")
 const ticketClassPriceDropDown = document.getElementById("ticketClassPriceDropDown")
@@ -2272,13 +2280,13 @@ function loadTicketSale(){
 async function setEventPrice(level){
 	if(!userData){		
 		if(level == 0){
-			eventPriceText.textContent = `${selectedEvent.ticketPrices.vvip} ${selectedEvent.currency}`
+			eventPriceText.textContent = `${globalTicketPrices.vvip} ${selectedEvent.currency}`
 		}
 		else if(level == 1){
-			eventPriceText.textContent = `${selectedEvent.ticketPrices.vip} ${selectedEvent.currency}`
+			eventPriceText.textContent = `${globalTicketPrices.vip} ${selectedEvent.currency}`
 		}
 		else{
-			eventPriceText.textContent = `${selectedEvent.ticketPrices.ordinary} ${selectedEvent.currency}`
+			eventPriceText.textContent = `${globalTicketPrices.ordinary} ${selectedEvent.currency}`
 		}
 	}else{
 		if(level == 0){
@@ -2290,7 +2298,7 @@ async function setEventPrice(level){
 			eventPriceText.textContent = `${conversion} ${userData.preferredCurrency}`
 		}
 		else{
-			let conversion = await currencyConversion(userData.preferrecCurrency,selectedEvent.currency,selectedEvent.ticketPrices.oridnary)
+			let conversion = await currencyConversion(userData.preferrecCurrency,selectedEvent.currency,selectedEvent.ticketPrices.ordinary)
 			eventPriceText.textContent = `${conversion} ${userData.preferredCurrency}`
 		}
 	}
@@ -2401,7 +2409,7 @@ async function UploadEventArtwork(mode){
 			form.append("file",eventArtworkSmall.files[0])
 			form.append("userId",userData.userId)
 			
-			let request = await fetch("/upload-event-artwork-large/"+userData.userId,{
+			let request = await fetch("/upload-event-artwork-large",{
 				"method":"POST",
 				"body": form
 			})
@@ -2470,7 +2478,7 @@ function checkEvtInputFields(){
 		
 		fields.forEach((field)=>{
 			
-			let regex = new RegExp("[A-Za-z0-9_-/#*()]")
+			let regex = new RegExp("[A-Za-z0-9_/#*()-]")
 			
 			let test = regex.test(field.value)
 			
@@ -4315,7 +4323,7 @@ function closeCurrencySelector(){
 		currencySelectorWindow.style["opacity"] = "0"
 		currencyWindowOpen = false
 		setTimeout(()=>{
-			if(alertActive == false && performanceConsoleActive == false && promptActive == false && loaderActive == false && paymentWindowActive == false){				
+			if(alertActive == false && performanceConsoleActive == false && promptActive == false && loaderActive == false && paymentWindowActive == false && addEventEngaged == false){				
 				dialogBackgroundHandler(false)
 			}
 		},300)
@@ -4505,11 +4513,20 @@ function loadCurrencies(){
 			if(beatUploadActive == true){
 				uploadCurrencyText.textContent = currency
 			}
-			if(uploadEventActive == true){
+			if(uploadEventActive == true && addEventEngaged == true){
 				ticketClassPriceCurrency.textContent = currency
 			}
 			setTimeout(()=>{
-				closeCurrencySelector()
+				currencySelectorWindow.style.opacity = "0"
+				setTimeout(()=>{
+					currencySelectorWindow.style["margin-top"] = "300%"
+					setTimeout(()=>{
+						currencySelectorWindow.style.bakcground = "none"
+						setTimeout(()=>{
+							dialogBackgroundHandler(false)
+						},300)
+					},300)
+				},300)
 			},300)
 		})
 		
@@ -4708,7 +4725,16 @@ function loadCountries(){
 			setTimeout(()=>{
 				countryBtn.textContent = country
 				setTimeout(()=>{
-					closeCurrencySelector()
+					currencySelectorWindow.style.opacity = "0"
+					setTimeout(()=>{
+						currencySelectorWindow.style["margin-top"] = "300%"
+						setTimeout(()=>{
+							currencySelectorWindow.style.bakcground = "none"
+							setTimeout(()=>{
+								dialogBackgroundHandler(false)
+							},300)
+						},300)
+					},300)
 				},300)
 			},200)
 			
@@ -4863,38 +4889,72 @@ function loadYears(){
 	
 	let yearsArray = []
 	
-	let lowerLimit = selectedYear-100
-	
-	for(var i=lowerLimit; i<selectedYear;i++){
-		yearsArray.push(i)
-	}
-	
-	for(var i=0; i<yearsArray.length; i++){
+	if(addEventEngaged == false){		
+		let lowerLimit = selectedYear-100
 		
-		let year = yearsArray[i]
+		for(var i=lowerLimit; i<selectedYear;i++){
+			yearsArray.push(i)
+		}
 		
-		let newElement = document.createElement("li")
-		newElement.setAttribute("class","currency-list-item")
-		
-		newElement.textContent = year
-		
-		newElement.addEventListener("click",()=>{
+		for(var i=0; i<yearsArray.length; i++){
 			
-			selectedYear = year
+			let year = yearsArray[i]
 			
-			newElement.style.color = "#b88b45"
+			let newElement = document.createElement("li")
+			newElement.setAttribute("class","currency-list-item")
 			
-			setTimeout(()=>{
-				yearText.textContent = year
+			newElement.textContent = year
+			
+			newElement.addEventListener("click",()=>{
+				
+				selectedYear = year
+				
+				newElement.style.color = "#b88b45"
+				
 				setTimeout(()=>{
-					closeCurrencySelector()
-				},300)
-			},200)
+					yearText.textContent = year
+					setTimeout(()=>{
+						closeCurrencySelector()
+					},300)
+				},200)
+				
+			})
+			currencyList.appendChild(newElement)
+		}
+		
+	}else{
+		let lowerLimit = selectedYear
+		
+		for(var i=lowerLimit; i<(selectedYear + 5);i++){
+			yearsArray.push(i)
+		}
+		
+		for(var i=0; i<yearsArray.length; i++){
 			
-		})
-		currencyList.appendChild(newElement)
+			let year = yearsArray[i]
+			
+			let newElement = document.createElement("li")
+			newElement.setAttribute("class","currency-list-item")
+			
+			newElement.textContent = year
+			
+			newElement.addEventListener("click",()=>{
+				
+				selectedYear = year
+				
+				newElement.style.color = "#b88b45"
+				
+				setTimeout(()=>{
+					yearText.textContent = year
+					setTimeout(()=>{
+						closeCurrencySelector()
+					},300)
+				},200)
+				
+			})
+			currencyList.appendChild(newElement)
+		}
 	}
-	
 }
 
 function openDateActualSelector(){
@@ -5602,23 +5662,24 @@ async function getTotalEventRevenue(events){
 	let output = ""
 	let totalValue = 0.0
 	let preferredCurrency = userData.preferredCurrency
-	
-	events.forEach(async(event)=>{
-		
-		let ticketsSold = event.ticketsSold
-		for(var i=0; i<ticketsSold.length; i++){
-			let ticket = ticketsSold[i]
-			let value = ticket.value
-			let currency = ticket.currency
-			if(currency === preferredCurrency){
-				totalValue = totalValue+value
-			}else{
-				let newValue = await currencyConversion(preferredCurrency,currency,value)
-				totalValue = totalValue+newValue
+	if(events.length > 0){		
+		events.forEach(async(event)=>{
+			
+			let ticketsSold = event.ticketsSold
+			for(var i=0; i<ticketsSold.length; i++){
+				let ticket = ticketsSold[i]
+				let value = ticket.value
+				let currency = ticket.currency
+				if(currency === preferredCurrency){
+					totalValue = totalValue+value
+				}else{
+					let newValue = await currencyConversion(preferredCurrency,currency,value)
+					totalValue = totalValue+newValue
+				}
 			}
-		}
-		
-	})
+			
+		})
+	}
 	
 	output = `${totalValue} ${preferredCurrency}`
 	
@@ -5641,57 +5702,61 @@ async function prepareEventsOverview(){
 	
 	let filtered_events = await filterEvents(events,1)
 	
-	eventAnnualRevenue.textContent = await getTotalEventRevenue(events)
+	eventAnnualRevenue.textContent = await getTotalEventRevenue(filtered_events)
 	activeEventsHeader.textContent = `${filtered_events.length} Events`
 	
 }
 
 async function prepareTicketList(){
 	
-	let tickets = selectedEvent.ticketsSold 
-	
-	if(tickets.length > 0){		
+	if(selectedEvent){		
+		
+		let tickets = selectedEvent.ticketsSold 
+		
+		if(tickets.length > 0){		
+			noTicketsHeader.style.display = "block"
+			evtPageTwoName.textContent = selectedEvent.name
+			evtPageTwoLocation.textContent = selectedEvent.location
+			evtPageTwoDesc.textContent = selectedEvent.description
+			evtPageTwoTicketsSold.textContent = selectedEvent.ticketsSold.length
+			
+			let ticketPrices = selectedEvent.ticketPrices
+			
+			if(ticketPrices.vvip == null && ticketPrices.vip == null && ticketPrices.ordinary != null){
+				evtPageTwoVVIP.style.opacity = "0"
+				evtPageTwoVIP.style.opacity = "0"
+				evtPageTwoOrdinary.style.opacity = "1"
+			}else if(ticketPrices.vvip == null && ticketPrices.vip != null && ticketPrices.ordinary != null){
+				evtPageTwoVVIP.style.opacity = "0"
+				evtPageTwoVIP.style.opacity = "1"
+				evtPageTwoOrdinary.style.opacity = "1"
+			}else{
+				evtPageTwoVVIP.style.opacity = "1"
+				evtPageTwoVIP.style.opacity = "1"
+				evtPageTwoOrdinary.style.opacity = "1"
+			}
+			
+			//get event artwork 
+			let req = await fetch("/get-artwork",{
+				"method":"POST",
+				"body":JSON.stringify({"id":selectedEvent.thumbnail}),
+				"headers":{"Content-Type":"application/json"}
+			})
+			let blob = await req.blob()
+			let url = URL.createObjectURL(blob)
+			evtPageTwoArtwork.src = url
+			loadTicketList(tickets,eventTicketListDsp)
+		}else{
+			noTicketsHeader.style.display = "none"
+		}
+	}else{
 		noTicketsHeader.style.display = "block"
-		loadTicketList(tickets,eventTicketListDsp)
-	}else{
-		noTicketsHeader.style.display = "none"
 	}
-
-	evtPageTwoName.textContent = selectedEvent.name
-	evtPageTwoLocation.textContent = selectedEvent.location
-	evtPageTwoDesc.textContent = selectedEvent.description
-	evtPageTwoTicketsSold.textContent = selectedEvent.ticketsSold.length
-	
-	let ticketPrices = selectedEvent.ticketPrices
-	
-	if(ticketPrices.vvip == null && ticketPrices.vip == null && ticketPrices.ordinary != null){
-		evtPageTwoVVIP.style.opacity = "0"
-		evtPageTwoVIP.style.opacity = "0"
-		evtPageTwoOrdinary.style.opacity = "1"
-	}else if(ticketPrices.vvip == null && ticketPrices.vip != null && ticketPrices.ordinary != null){
-		evtPageTwoVVIP.style.opacity = "0"
-		evtPageTwoVIP.style.opacity = "1"
-		evtPageTwoOrdinary.style.opacity = "1"
-	}else{
-		evtPageTwoVVIP.style.opacity = "1"
-		evtPageTwoVIP.style.opacity = "1"
-		evtPageTwoOrdinary.style.opacity = "1"
-	}
-	
-	//get event artwork 
-	let req = await fetch("/get-artwork",{
-		"method":"POST",
-		"body":JSON.stringify({"id":selectedEvent.thumbnail}),
-		"headers":{"Content-Type":"application/json"}
-	})
-	let blob = await req.blob()
-	let url = URL.createObjectURL(blob)
-	evtPageTwoArtwork.src = url
 	
 }
 
 function changeEvtPage(index){
-	
+	addEventEngaged = false
 	//reset all 
 	eventMgtPageOne.style.opacity = "0"
 	eventMgtPageTwo.style.opacity = "0"
@@ -5716,6 +5781,29 @@ function changeEvtPage(index){
 			prepareTicketList()
 		}
 		if(index == 2){
+			addEventEngaged = true
+			selectedCurrency = userData.preferredCurrency
+			selectedEvent = {
+				"id":null,
+				"name":null,
+				"ownerId":null,
+				"date":null,
+				"dateCreated":null,
+				"currency":userData.preferredCurrency,
+				"location":null,
+				"description":null,
+				"videoId":null,
+				"thumbnailId":null,
+				"plays":[],
+				"views":0,
+				"confirmedTickets":[],
+				"ticketsSold":[],
+				"ticketPrices":{
+					"vip":null,
+					"vvip":null,
+					"ordinary":null
+				}
+			}
 			eventMgtPageThree.style.display = "block"
 			setTimeout(()=>{
 				eventMgtPageThree.style.opacity = "1"
@@ -5783,6 +5871,7 @@ function alert(message){
 	closeBtn.style.display = "none"
 	if(message){
 		if(alertActive == false){			
+			alertWindow.style["display"] = "block"
 			dialogBackgroundHandler(true,false)
 			setTimeout(()=>{				
 				messages.push(message)
@@ -5811,6 +5900,7 @@ function closeAlertWindow(){
 			alertWindow.style["opacity"] = "0"
 			setTimeout(()=>{
 				if(ignoreAdTrackers == true){					
+					alertWindow.style.display = "none"
 					closeBtn.style.display = "block"
 					dialogBackgroundHandler(false)
 				}
@@ -5827,7 +5917,7 @@ function closeAlertWindow(){
 function prompt(message,func){
 	closeBtn.style.display = "none"
 	promptActive = true
-	promptMessage.textContent = message
+	promptMessage.innerHTML = message
 	yesBtn.addEventListener("click",()=>{
 		closePrompt()
 		setTimeout(()=>{			
@@ -5859,6 +5949,7 @@ function closePrompt(){
 function openLoader(message){
 	loaderActive = true
 	closeBtn.style.display = "none"
+	loadingWindow.style["display"] = "block"
 	if(message){
 		loadingMessage.textContent = message
 	}else{
@@ -5887,6 +5978,7 @@ function closeLoader(){
 			loadingWindow.style["opacity"] = "0"
 			setTimeout(()=>{
 				closeBtn.style.display = "block"
+				loadingWindow.style["display"] = "none"
 				loaderActive = false
 				if(alertActive == false && promptActive == false && vibeSelectorActive == false){				
 					dialogBackgroundHandler(false)
@@ -5894,6 +5986,21 @@ function closeLoader(){
 			},450)
 		},150)
 	},30)
+}
+
+function closeDialogOnePages(){
+	loadingWindow.style.display = "none"
+	alertWindow.style.display = "none"
+	promptWindow.style.display = "none"
+	dateSelectorSection.style.display = "none"
+	loadingWindow.style.opacity = "0"
+	alertWindow.style.opacity = "0"
+	promptWindow.style.opacity = "0"
+	dateSelectorSection.style.opacity = "0"
+	loadingWindow.style["margin-top"] = "300%"
+	alertWindow.style["margin-top"] = "300%"
+	promptWindow.style["margin-top"] = "300%"
+	dateSelectorSection.style["margin-top"] = "300%"
 }
 
 async function setSelectorDate(){
@@ -5911,7 +6018,7 @@ function openDateSelector(){
 	dateSelectorActive = true
 	
 	setSelectorDate()
-	
+	dateSelectorSection.style["display"] = "block"
 	dialogBackgroundHandler(true)
 	setTimeout(()=>{	
 		if(window.innerWidth <= 1000){
@@ -10466,6 +10573,8 @@ evtPrevPageTwo.addEventListener("click",()=>{
 	changeEvtPage(0)
 })
 evtPrevPageThree.addEventListener("click",()=>{
+	selectedEvent = null
+	addEventEngaged = false
 	changeEvtPage(1)
 })
 
@@ -11187,20 +11296,6 @@ clientOptOneBtn.addEventListener("click",()=>{
 	clientOptThreeText.style.color = "#b78b44"
 	swapClientPages(0)
 })
-clientOptOneText.addEventListener("click",()=>{
-	//set primary
-	clientOptOne.style.background = "#b78b44"
-	clientOptOneBtn.src = "Images/purchases_active.png"
-	clientOptOneText.style.color = "white"
-	//reset others
-	clientOptTwo.style.background = "none"
-	clientOptTwoBtn.src = "Images/events_inactive.png"
-	clientOptTwoText.style.color = "#b78b44"
-	clientOptThree.style.background = "none"
-	clientOptThreeBtn.src = "Images/tracks_inactive.png"
-	clientOptThreeText.style.color = "#b78b44"
-	swapClientPages(0)
-})
 clientOptTwo.addEventListener("click",()=>{
 	if(userData.subscribed == true){		
 		//set primary
@@ -11400,6 +11495,7 @@ producerOptTwoText.addEventListener("click",()=>{
 	swapProducerPages(0)
 })
 producerOptThree.addEventListener("click",()=>{
+	closeDialogOnePages()
 	if(userData.subscribed == true){		
 		producerOptThree.style.background = "#b78b44"
 		producerOptThreeBtn.src = "Images/events_active.png"
@@ -11816,77 +11912,9 @@ orderBtn.addEventListener("click",()=>{
 	}
 })
 
-clientNewTrackBtn.addEventListener("click",()=>{
-	let songs = xx.songs
-	if(songs.length < 9 && eventMgtActive == false){
-		prompt("You have reached your track upload limit.</br> To upload more tracks you need an active subscription. Would you like to purchase your subscription now?",()=>{
-			if(userData.accountType === "Artist"){
-				generateArtistPaymentRequest()
-			}
-			if(userData.accountType === "Producer"){
-				generateProducerPaymentRequest()			
-			}
-			setTimeout(()=>{
-				openPaymentWindow(1)
-			},300)
-		})
-	}else{
-		openUploadWindow(1)
-	}
-})
-
-clientNewTrackText.addEventListener("click",()=>{
-	let songs = xx.songs
-	if(songs.length < 9 && eventMgtActive == false){
-		prompt("You have reached your track upload limit.</br> To upload more tracks you need an active subscription. Would you like to purchase your subscription now?",()=>{
-			if(userData.accountType === "Artist"){
-				generateArtistPaymentRequest()
-			}
-			if(userData.accountType === "Producer"){
-				generateProducerPaymentRequest()
-			}
-			setTimeout(()=>{
-				openPaymentWindow(1)
-			},300)
-		})
-	}else{
-		openUploadWindow(1)
-	}
-})
 
 
-clientTrackListDropDown.addEventListener("click",()=>{
-	openLoader()
-	if(clientTrackListMode == 0){
-		clientTrackListMode = 1
-		let songs = xx.songs 
-		let newArray = songs.toReversed()
-		loadTracks(newArray,1,clientTrackList,true)
-		clientTrackListDropDownText.textContent = "Newest to Oldest"
-	}else{
-		clientTrackListMode = 0
-		let songs = xx.songs 
-		loadTracks(songs,1,clientTrackList,true)
-		clientTrackListDropDownText.textContent = "Oldest to Newest"
-	}
-	closeLoader()
-})
-clientTrackListDropDownText.addEventListener("click",()=>{
-	openLoader()
-	if(clientTrackListMode == 0){
-		clientTrackListMode = 1
-		let songs = xx.songs 
-		let newArray = songs.toReversed()
-		loadTracks(newArray,1,clientTrackList,true)
-		clientTrackListDropDownText.textContent = "Oldest to Newest"
-	}else{
-		clientTrackListMode = 0
-		let songs = xx.songs 
-		loadTracks(songs,1,clientTrackList,true)
-		clientTrackListDropDownText.textContent = "Newest to Oldest"
-	}
-	closeLoader()
-})
+
 clientTrackListDropDown2.addEventListener("click",()=>{
 	openLoader()
 	if(clientCustomPurchasesMode == 0){
@@ -12151,13 +12179,7 @@ addNewBeatText2.addEventListener("click",()=>{
 	openUploadWindow(0)
 })
 
-addNewBeat3.addEventListener("click",()=>{
-	openUploadWindow(1)
-})
 
-addNewBeatText3.addEventListener("click",()=>{
-	openUploadWindow(1)
-})
 
 producerOldestNewestDropDown.addEventListener("click",()=>{
 	
@@ -12750,205 +12772,124 @@ evtTwoText.addEventListener("click",()=>{
 })
 
 evmOnex.addEventListener("click",()=>{
-	if(vvipActive == false){
-		vvipActive = true
-		evmOnex.style.background = "#be9047"
-		evmOneBtnx.src = "Images/diamond_vip_active.png"
-		evmOneTextx.style.color = "white"
-		globalTicketPrices.vvip = 0.0
-		ticketClassCategoryText.textContent = "VVIP"
-		ticketCatMode = 2
-	}else{
-		vvipActive = false
-		evmOnex.style.background = "none"
-		evmOneBtnx.src = "Images/diamond_vip_inactive.png"
-		evmOneTextx.style.color = "#be9047"
-		globalTicketPrices.vvip = null
-	}
+	evmOnex.style.background = "#be9047"
+	evmOneBtnx.src = "Images/diamond_vip_active.png"
+	evmOneTextx.style.color = "white"
+	evmTwox.style.background = "none"
+	evmTwoBtnx.src = "Images/vip_inactive.png"
+	evmTwoTextx.style.color = "#be9047"
+	evmThreex.style.background = "none"
+	evmThreeBtnx.src = "Images/ordinary_inactive.png"
+	evmThreeTextx.style.color = "#be9047"
+	ticketCatMode = 2
+	ticketClassPriceInputx.value = globalTicketPrices.vvip
 })
 evmOneBtnx.addEventListener("click",()=>{
-	if(vvipActive == false){
-		vvipActive = true
-		evmOnex.style.background = "#be9047"
-		evmOneBtnx.src = "Images/diamond_vip_active.png"
-		evmOneTextx.style.color = "white"
-		globalTicketPrices.vvip = 0.0
-		ticketClassCategoryText.textContent = "VVIP"
-		ticketCatMode = 2
-	}else{
-		vvipActive = false
-		evmOnex.style.background = "none"
-		evmOneBtnx.src = "Images/diamond_vip_inactive.png"
-		evmOneTextx.style.color = "#be9047"
-		globalTicketPrices.vvip = null
-	}
+	evmOnex.style.background = "#be9047"
+	evmOneBtnx.src = "Images/diamond_vip_active.png"
+	evmOneTextx.style.color = "white"
+	evmTwox.style.background = "none"
+	evmTwoBtnx.src = "Images/vip_inactive.png"
+	evmTwoTextx.style.color = "#be9047"
+	evmThreex.style.background = "none"
+	evmThreeBtnx.src = "Images/ordinary_inactive.png"
+	evmThreeTextx.style.color = "#be9047"
+	ticketCatMode = 2
+	ticketClassPriceInputx.value = globalTicketPrices.vvip
 })
 evmOneTextx.addEventListener("click",()=>{
-	if(vvipActive == false){
-		vvipActive = true
-		evmOnex.style.background = "#be9047"
-		evmOneBtnx.src = "Images/diamond_vip_active.png"
-		evmOneTextx.style.color = "white"
-		globalTicketPrices.vvip = 0.0
-		ticketClassCategoryText.textContent = "VVIP"
-		ticketCatMode = 2
-	}else{
-		vvipActive = false
-		evmOnex.style.background = "none"
-		evmOneBtnx.src = "Images/diamond_vip_inactive.png"
-		evmOneTextx.style.color = "#be9047"
-		globalTicketPrices.vvip = 0.0
-	}
+	evmOnex.style.background = "#be9047"
+	evmOneBtnx.src = "Images/diamond_vip_active.png"
+	evmOneTextx.style.color = "white"
+	evmTwox.style.background = "none"
+	evmTwoBtnx.src = "Images/vip_inactive.png"
+	evmTwoTextx.style.color = "#be9047"
+	evmThreex.style.background = "none"
+	evmThreeBtnx.src = "Images/ordinary_inactive.png"
+	evmThreeTextx.style.color = "#be9047"
+	ticketCatMode = 2
+	ticketClassPriceInputx.value = globalTicketPrices.vvip
 })
 
 evmTwox.addEventListener("click",()=>{
-	if(vipActive == false){
-		vipActive = true
-		evmOnex.style.background = "#be9047"
-		evmOneBtnx.src = "Images/vip_active.png"
-		evmOneTextx.style.color = "white"
-		globalTicketPrices.vip = 0.0
-		ticketClassCategoryText.textContent = "VIP"
-		ticketCatMode = 1
-	}else{
-		vipActive = false
-		evmOnex.style.background = "none"
-		evmOneBtnx.src = "Images/diamond_vip_inactive.png"
-		evmOneTextx.style.color = "#be9047"
-		globalTicketPrices.vip = null
-	}
+	evmOnex.style.background = "none"
+	evmOneBtnx.src = "Images/diamond_vip_inactive.png"
+	evmOneTextx.style.color = "#be9047"
+	evmTwox.style.background = "#be9047"
+	evmTwoBtnx.src = "Images/vip_active.png"
+	evmTwoTextx.style.color = "white"
+	evmThreex.style.background = "none"
+	evmThreeBtnx.src = "Images/ordinary_inactive.png"
+	evmThreeTextx.style.color = "#be9047"
+	ticketCatMode = 1
+	ticketClassPriceInputx.value = globalTicketPrices.vip
 })
 evmTwoBtnx.addEventListener("click",()=>{
-	if(vipActive == false){
-		vipActive = true
-		evmOnex.style.background = "#be9047"
-		evmOneBtnx.src = "Images/vip_active.png"
-		evmOneTextx.style.color = "white"
-		globalTicketPrices.vip = 0.0
-		ticketClassCategoryText.textContent = "VIP"
-		ticketCatMode = 1
-	}else{
-		vipActive = false
-		evmOnex.style.background = "none"
-		evmOneBtnx.src = "Images/diamond_vip_inactive.png"
-		evmOneTextx.style.color = "#be9047"
-		globalTicketPrices.vip = null
-	}
+	evmOnex.style.background = "none"
+	evmOneBtnx.src = "Images/diamond_vip_inactive.png"
+	evmOneTextx.style.color = "#be9047"
+	evmTwox.style.background = "#be9047"
+	evmTwoBtnx.src = "Images/vip_active.png"
+	evmTwoTextx.style.color = "white"
+	evmThreex.style.background = "none"
+	evmThreeBtnx.src = "Images/ordinary_inactive.png"
+	evmThreeTextx.style.color = "#be9047"
+	ticketCatMode = 1
+	ticketClassPriceInputx.value = globalTicketPrices.vip
 })
 evmTwoTextx.addEventListener("click",()=>{
-	if(vipActive == false){
-		vipActive = true
-		evmTwox.style.background = "#be9047"
-		evmTwoBtnx.src = "Images/vip_active.png"
-		evmTwoTextx.style.color = "white"
-		globalTicketPrices.vip = 0.0
-		ticketClassCategoryText.textContent = "VIP"
-		ticketCatMode = 1
-	}else{
-		vipActive = false
-		evmTwox.style.background = "none"
-		evmTwoBtnx.src = "Images/vip_inactive.png"
-		evmTwoTextx.style.color = "#be9047"
-		globalTicketPrices.vip = null
-	}
+	evmOnex.style.background = "none"
+	evmOneBtnx.src = "Images/diamond_vip_inactive.png"
+	evmOneTextx.style.color = "#be9047"
+	evmTwox.style.background = "#be9047"
+	evmTwoBtnx.src = "Images/vip_active.png"
+	evmTwoTextx.style.color = "white"
+	evmThreex.style.background = "none"
+	evmThreeBtnx.src = "Images/ordinary_inactive.png"
+	evmThreeTextx.style.color = "#be9047"
+	ticketCatMode = 1
+	ticketClassPriceInputx.value = globalTicketPrices.vip
 })
 
 evmThreex.addEventListener("click",()=>{
-	if(vvipActive == false){
-		ordinaryActive = true
-		evmThreex.style.background = "#be9047"
-		evmThreeBtnx.src = "Images/oridnary_active.png"
-		evmThreeTextx.style.color = "white"
-		globalTicketPrices.ordinary = 0.0
-		ticketClassCategoryText.textContent = "Ordinary"
-		ticketCatMode = 0
-	}else{
-		ordinaryActive = false
-		evmThreex.style.background = "none"
-		evmThreeBtnx.src = "Images/oridnary_inactive.png"
-		evmThreeTextx.style.color = "#be9047"
-		globalTicketPrices.ordinary = null
-	}
+	evmOnex.style.background = "none"
+	evmOneBtnx.src = "Images/diamond_vip_inactive.png"
+	evmOneTextx.style.color = "#be9047"
+	evmTwox.style.background = "none"
+	evmTwoBtnx.src = "Images/vip_inactive.png"
+	evmTwoTextx.style.color = "#be9047"
+	evmThreex.style.background = "#be9047"
+	evmThreeBtnx.src = "Images/ordinary_active.png"
+	evmThreeTextx.style.color = "white"
+	ticketCatMode = 0
+	ticketClassPriceInputx.value = globalTicketPrices.ordinary
 })
 evmThreeBtnx.addEventListener("click",()=>{
-	if(vipActive == false){
-		ordinaryActive = true
-		evmThreex.style.background = "#be9047"
-		evmThreeBtnx.src = "Images/oridnary_active.png"
-		evmThreeTextx.style.color = "white"
-		globalTicketPrices.ordinary = 0.0
-		ticketClassCategoryText.textContent = "Ordinary"
-		ticketCatMode = 0
-	}else{
-		ordinaryActive = false
-		evmThreex.style.background = "none"
-		evmThreeBtnx.src = "Images/oridnary_inactive.png"
-		evmThreeTextx.style.color = "#be9047"
-		globalTicketPrices.ordinary = null
-	}
+	evmOnex.style.background = "none"
+	evmOneBtnx.src = "Images/diamond_vip_inactive.png"
+	evmOneTextx.style.color = "#be9047"
+	evmTwox.style.background = "none"
+	evmTwoBtnx.src = "Images/vip_inactive.png"
+	evmTwoTextx.style.color = "#be9047"
+	evmThreex.style.background = "#be9047"
+	evmThreeBtnx.src = "Images/ordinary_active.png"
+	evmThreeTextx.style.color = "white"
+	ticketCatMode = 0
+	ticketClassPriceInputx.value = globalTicketPrices.ordinary
 })
 evmThreeTextx.addEventListener("click",()=>{
-	if(vipActive == false){
-		ordinaryActive = true
-		evmThreex.style.background = "#be9047"
-		evmThreeBtnx.src = "Images/oridnary_active.png"
-		evmThreeTextx.style.color = "white"
-		globalTicketPrices.ordinary = 0.0
-		ticketClassPriceInputx.value = 0.0
-		ticketClassCategoryText.textContent = "Ordinary"
-		ticketCatMode = 0
-	}else{
-		ordinaryActive = false
-		evmThreex.style.background = "none"
-		evmThreeBtnx.src = "Images/oridnary_inactive.png"
-		evmThreeTextx.style.color = "#be9047"
-		globalTicketPrices.ordinary = null
-		ticketClassPriceInputx.value = null
-	}
+	evmOnex.style.background = "none"
+	evmOneBtnx.src = "Images/diamond_vip_inactive.png"
+	evmOneTextx.style.color = "#be9047"
+	evmTwox.style.background = "none"
+	evmTwoBtnx.src = "Images/vip_inactive.png"
+	evmTwoTextx.style.color = "#be9047"
+	evmThreex.style.background = "#be9047"
+	evmThreeBtnx.src = "Images/ordinary_active.png"
+	evmThreeTextx.style.color = "white"
+	ticketCatMode = 0
+	ticketClassPriceInputx.value = globalTicketPrices.ordinary
 }) 
-
-ticketClassCategoryDropDown.addEventListener("click",()=>{
-	
-	if(ticketCatMode == 0){
-		if(globalTicketPrices.vip != null){
-			ticketCatMode = 1
-			ticketClassCategoryText.textContent = "VIP"
-			ticketClassPriceInputx.value = globalTicketPrices.vip
-		}else if(globalTicketPrices.vvip != null){
-			ticketCatMode = 2
-			ticketClassCategoryText.textContent = "VVIP"
-			ticketClassPriceInputx.value = globalTicketPrices.vvip
-		}else{
-			alert("Activate ticket classes to add prices")
-		}
-	}
-	if(ticketCatMode == 1){
-		if(globalTicketPrices.vvip != null){
-			ticketCatMode = 2
-			ticketClassCategoryText.textContent = "VVIP"
-			ticketClassPriceInputx.value = globalTicketPrices.vvip
-		}else if(globalTicketPrices.ordinary != null){
-			ticketCatMode = 0
-			ticketClassCategoryText.textContent = "Ordinary"
-			ticketClassPriceInputx.value = globalTicketPrices.ordinary
-		}else{
-			alert("Activate ticket classes to add prices")
-		}
-	}
-	if(ticketCatMode == 2){
-		if(globalTicketPrices.vvip != null){
-			ticketCatMode = 1
-			ticketClassCategoryText.textContent = "VIP"
-			ticketClassPriceInputx.value = globalTicketPrices.vip
-		}else if(globalTicketPrices.ordinary != null){
-			ticketCatMode = 0
-			ticketClassCategoryText.textContent = "Ordinary"
-			ticketClassPriceInputx.value = globalTicketPrices.ordinary
-		}else{
-			alert("Activate ticket classes to add prices")
-		}
-	}
-})
 
 function openAdminConsole(){
 	if(adminEngaged = true && adminData){		
@@ -12969,33 +12910,52 @@ function engageAdmin(login){
 }
 
 ticketClassPriceInputx.addEventListener("change",()=>{
-	let regex = new RegExp("[0-9][.]{0,1}")
-	let test = regex.test(ticketClassPriceInputx.value)
-	if(test == true){		
-		if(ticketCatMode == 0){
-			globalTicketPrices.ordinary = ticketClassPriceInputx.value
-		}else if(ticketCatMode == 1){
-			globalTicketPrices.vip = ticketClassPriceInputx.value
+	if(ticketCatMode > -1){		
+		if(ticketClassPriceInputx.value != null && ticketClassPriceInputx.value != ""){			
+			let regex = new RegExp("[0-9][.]{0,1}")
+			let test = regex.test(ticketClassPriceInputx.value)
+			if(test == true){		
+				if(ticketCatMode == 0){
+					globalTicketPrices.ordinary = ticketClassPriceInputx.value
+				}else if(ticketCatMode == 1){
+					globalTicketPrices.vip = ticketClassPriceInputx.value
+				}else{
+					globalTicketPrices.vvip = ticketClassPriceInputx.value
+				}
+			}else{
+				alert("Ticket price value can only contain numbers and a single (1) decimal point e.g 20.24")
+				ticketClassPriceInputx.value = null
+			}
 		}else{
-			globalTicketPrices.vvip = ticketClassPriceInputx.value
+			if(ticketCatMode == 0){
+				globalTicketPrices.ordinary = null
+			}else if(ticketCatMode == 1){
+				globalTicketPrices.vip = null
+			}else{
+				globalTicketPrices.vvip = null
+			}
 		}
 	}else{
-		alert("Ticket price value can only contain numbers and a single (1) decimal point e.g 20.24")
+		alert("Please select ticket category to set ticket price")
 	}
 })
 
 eventVideoInput.addEventListener("change",()=>{
-	
-	if(eventVideoInput.files[0]){
+	const file = eventVideoInput.files[0]
+	if(file){		
+		uploadedVideoSection.style.display = "block"
+		addEventVideoBtn.src = "Images/close.png"
+		addEventVideoText.style.color = "black"
 		vidFileName.textContent = `${eventVideoInput.files[0].name}`
 		// Convert bytes to MB (binary standard)
 		const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
 		vidSize.textContent = `${sizeInMB} MB`
 		uploadedVideoSection.style.display = "block"
 	}else{
+		addEventVideoBtn.src = "Images/addgeneral.png"
+		addEventVideoText.style.color = "#d57734"
 		uploadedVideoSection.style.display = "none"
 	}
-	
 })
 
 submitEventBtn.addEventListener("click",async()=>{
@@ -13006,33 +12966,30 @@ submitEventBtn.addEventListener("click",async()=>{
 		let uploadEventArtworkLarge = await UploadEventArtwork(1)
 		let uploadEventVideo = await UploadEventVideo()
 		
-		if(uploadEventArtworkSmall != "server-error" && uploadEventArtworkLarge != "server-error" && uploadEventVideo != "server-error"){
+		console.log(uploadEventArtworkSmall)
+		console.log(uploadEventArtworkLarge)
+		console.log(uploadEventVideo)
+		
+		if(uploadEventArtworkSmall.status != "server-error" && uploadEventArtworkLarge.status != "server-error" && uploadEventVideo.status != "server-error"){
 		
 			let serverTime = await getServerTime()
-		
-			let newEvent = {
-				"id":null,
-				"name":eventName.value,
-				"ownerId":userData.userId,
-				"date":selectedEventDate,
-				"dateCreated":serverTime,
-				"currency":selectedCurrency,
-				"location":eventLocation.value,
-				"description":eventDesc.value,
-				"videoId":uploadEventVideo,
-				"thumbnailId":uploadEventArtworkLarge,
-				"artworkId":uploadEventArtworkSmall,
-				"plays":0,
-				"views":0,
-				"confirmedTickets":[],
-				"ticketsSold":[],
-				"ticketPrices":globalTicketPrices,
-				"link":null
-			}
+			
+			selectedEvent.name = eventName.value
+			selectedEvent.ownerId = userData.userId
+			selectedEvent.date = selectedEventDate
+			selectedEvent.dateCreated = serverTime
+			selectedEvent.currency = selectedCurrency
+			selectedEvent.location = eventLocation.value
+			selectedEvent.description = eventDesc.value
+			selectedEvent.videoId = uploadEventVideo
+			selectedEvent.thumbnailId = uploadEventArtworkLarge
+			selectedEvent.artworkId = uploadEventArtworkSmall
+			selectedEvent.plays = 0
+			selectedEvent.views = 0
 			
 			let request = await fetch("/upload-event-info/"+userData.userId,{
 				"method":"POST",
-				"body":JSON.stringify(newEvent),
+				"body":JSON.stringify(selectedEvent),
 				"headers":{"Content-Type":"application/json"}
 			})
 			
@@ -13056,8 +13013,20 @@ submitEventBtn.addEventListener("click",async()=>{
 })
 
 
-addEventVideoBtn.addEventListener("click",()=>{eventVideoInput.click()})
-addEventVideoText.addEventListener("click",()=>{eventVideoInput.click()})
+addEventVideoBtn.addEventListener("click",()=>{
+	if(!eventVideoInput.files[0]){		
+		eventVideoInput.click()
+	}else{
+		eventVideoInput.files.length = 0
+	}
+})
+addEventVideoText.addEventListener("click",()=>{
+	if(!eventVideoInput.files[0]){		
+		eventVideoInput.click()
+	}else{
+		eventVideoInput.files.length = 0
+	}
+})
 
 prevTrack.addEventListener("click",()=>{
 	if(prevTrackEngaged == true){
@@ -13078,128 +13047,6 @@ nextTrack.addEventListener("click",()=>{
 	}
 })
 
-evmOnex.addEventListener("click",()=>{
-	evmOnex.style.background = "#be9047"
-	evmOneBtnx.src = "Images/diamond_vip_active.png"
-	evmOneTextx.style.color = "white"
-	
-	evmTwox.style.background = "white"
-	evmTwoBtnx.src = "Images/vip_inactive.png"
-	evmTwoTextx.style.color = "#be9047"
-	evmThreex.style.background = "white"
-	evmThreeBtnx.src = "Images/ordinary_inactive.png"
-	evmThreeTextx.style.color = "#be9047"
-	setEventPrice(0)
-})
-evmOneBtnx.addEventListener("click",()=>{
-	evmOnex.style.background = "#be9047"
-	evmOneBtnx.src = "Images/diamond_vip_active.png"
-	evmOneTextx.style.color = "white"
-	
-	evmTwox.style.background = "white"
-	evmTwoBtnx.src = "Images/vip_inactive.png"
-	evmTwoTextx.style.color = "#be9047"
-	evmThreex.style.background = "white"
-	evmThreeBtnx.src = "Images/ordinary_inactive.png"
-	evmThreeTextx.style.color = "#be9047"
-	setEventPrice(0)
-})
-evmOneTextx.addEventListener("click",()=>{
-	evmOnex.style.background = "#be9047"
-	evmOneBtnx.src = "Images/diamond_vip_active.png"
-	evmOneTextx.style.color = "white"
-	
-	evmTwox.style.background = "white"
-	evmTwoBtnx.src = "Images/vip_inactive.png"
-	evmTwoTextx.style.color = "#be9047"
-	evmThreex.style.background = "white"
-	evmThreeBtnx.src = "Images/ordinary_inactive.png"
-	evmThreeTextx.style.color = "#be9047"
-	setEventPrice(0)
-})
-
-evmTwox.addEventListener("click",()=>{
-	evmOnex.style.background = "#be9047"
-	evmOneBtnx.src = "Images/diamond_vip_inactive.png"
-	evmOneTextx.style.color = "white"
-	
-	evmTwox.style.background = "white"
-	evmTwoBtnx.src = "Images/vip_active.png"
-	evmTwoTextx.style.color = "#be9047"
-	evmThreex.style.background = "white"
-	evmThreeBtnx.src = "Images/ordinary_inactive.png"
-	evmThreeTextx.style.color = "#be9047"
-	setEventPrice(1)
-})
-evmTwoBtnx.addEventListener("click",()=>{
-	evmOnex.style.background = "#be9047"
-	evmOneBtnx.src = "Images/diamond_vip_inactive.png"
-	evmOneTextx.style.color = "white"
-	
-	evmTwox.style.background = "white"
-	evmTwoBtnx.src = "Images/vip_active.png"
-	evmTwoTextx.style.color = "#be9047"
-	evmThreex.style.background = "white"
-	evmThreeBtnx.src = "Images/ordinary_inactive.png"
-	evmThreeTextx.style.color = "#be9047"
-	setEventPrice(1)
-})
-evmTwoTextx.addEventListener("click",()=>{
-	evmOnex.style.background = "#be9047"
-	evmOneBtnx.src = "Images/diamond_vip_inactive.png"
-	evmOneTextx.style.color = "white"
-	
-	evmTwox.style.background = "white"
-	evmTwoBtnx.src = "Images/vip_active.png"
-	evmTwoTextx.style.color = "#be9047"
-	evmThreex.style.background = "white"
-	evmThreeBtnx.src = "Images/ordinary_inactive.png"
-	evmThreeTextx.style.color = "#be9047"
-	setEventPrice(1)
-})
-
-evmThreex.addEventListener("click",()=>{
-	evmOnex.style.background = "#be9047"
-	evmOneBtnx.src = "Images/diamond_vip_inactive.png"
-	evmOneTextx.style.color = "white"
-	
-	evmTwox.style.background = "white"
-	evmTwoBtnx.src = "Images/vip_inactive.png"
-	evmTwoTextx.style.color = "#be9047"
-	evmThreex.style.background = "white"
-	evmThreeBtnx.src = "Images/ordinary_active.png"
-	evmThreeTextx.style.color = "#be9047"
-	
-	setEventPrice(2)
-})
-evmThreeBtnx.addEventListener("click",()=>{
-	evmOnex.style.background = "#be9047"
-	evmOneBtnx.src = "Images/diamond_vip_inactive.png"
-	evmOneTextx.style.color = "white"
-	
-	evmTwox.style.background = "white"
-	evmTwoBtnx.src = "Images/vip_inactive.png"
-	evmTwoTextx.style.color = "#be9047"
-	evmThreex.style.background = "white"
-	evmThreeBtnx.src = "Images/ordinary_active.png"
-	evmThreeTextx.style.color = "#be9047"
-	
-	setEventPrice(2)
-})
-evmThreeTextx.addEventListener("click",()=>{
-	evmOnex.style.background = "#be9047"
-	evmOneBtnx.src = "Images/diamond_vip_inactive.png"
-	evmOneTextx.style.color = "white"
-	
-	evmTwox.style.background = "white"
-	evmTwoBtnx.src = "Images/vip_inactive.png"
-	evmTwoTextx.style.color = "#be9047"
-	evmThreex.style.background = "white"
-	evmThreeBtnx.src = "Images/ordinary_active.png"
-	evmThreeTextx.style.color = "#be9047"
-	
-	setEventPrice(2)
-})
 
 buyTicketNowIcon.addEventListener("click",loadTicketSale)
 buyTicketNowContainer.addEventListener("click",loadTicketSale)
@@ -13445,6 +13292,12 @@ deleteSingleTrack.addEventListener("click",async()=>{
 	}
 })
 
+ticketClassPriceDropDown.addEventListener("click",()=>{
+	openCurrencySelector()
+})
+ticketClassPriceCurrency.addEventListener("click",()=>{
+	openCurrencySelector()
+})
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 function sendOnExit() {
 	fetch("/user-disconnected", {

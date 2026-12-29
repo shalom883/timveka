@@ -11,7 +11,35 @@ p{
 body{
 	overflow: hidden
 }
-
+#eventDateHeader{
+	float: right;
+	font-weight: bolder;
+	color: #be9047;
+	font-size: 0.8rem
+	margin-right: 5%;
+	margin-top: 3%;
+	margin-left: 60%;
+	margin-right: 5%;
+	margin-bottom: 0px;
+}
+#eventDateValue{
+	float:right;
+	font-weight: bolder;
+	color: black;
+	margin-right:5%;
+	margin-top:1%;
+	margin-left: 60%;
+	margin-bottom: 0px;
+}
+#eventDateIns{
+	float:right;
+	margin-right: 5%;
+	color:lightgrey;
+	font-weight: bolder;
+	margin-left: 60%;
+	margin-top: 0px;
+	margin-bottom: 0px;
+}
 #uploadArtworkDsp{
 	float:left;
 	width: 150px;
@@ -390,7 +418,18 @@ body{
 	font-size: 24px;
 	margin-left: 4%;
 	color: #be9047;
-	margin-right: 78%;
+	margin-right: 72%;
+	margin-bottom: 15px;
+	width: 50%;
+}
+.eventLabelHeaderIns{
+	float:left;
+	font-weight: bolder;
+	font-size: 24px;
+	margin-left: 4%;
+	color: grey;
+	font-size: 1.0rem;
+	margin-top: -14px;
 }
 	#eventDesc{
 		float:left;
@@ -422,6 +461,8 @@ body{
 #ticketClassPriceInputx{
 	float:left;
 	height: 39px;
+	font-weight: bold;
+	font-size: 1.2rem;
 }
 #ticketClassCategorySect{
 	float:left;
@@ -453,8 +494,8 @@ body{
 }
 #ticketClassPriceSect{
 	float:left;
-	width: 18%;
-	margin-left: 3%;
+	margin-left: 37%;
+	width: 30%;
 }
 #ticketClassPriceInput{
 	float:left;
@@ -3183,6 +3224,7 @@ addTrackText2{
 	width:100%;
 	margin-top: 1%;
 	margin-bottom: 2%;
+	display:none
 }
 .fileActualIcon{
 	float:left;
@@ -4537,7 +4579,7 @@ float:left;
 	font-size:67px;
 	text-align:center;
 	padding:0px;
-	margin-left: 17%;
+	margin-left: 13%;
 	opacity: 0;
 	margin-top: 0px;
 	margin-bottom: 0px;
@@ -5809,7 +5851,10 @@ body{
 }
 #files-availablex{
 	 float:left;
-	 width: 100%;
+	 width:100%;
+	 margin-top: 1%;
+	 margin-bottom: 2%;
+	 display:none
 }
 .eventLabelHeader{
 	float: left;
@@ -5819,6 +5864,14 @@ body{
 	margin-right: 38%;
 	margin-bottom: 12px;
 	margin-left: 5%;
+	font-size: 16px;
+}
+.eventLabelHeaderIns{
+	float:left;
+	font-weight: bolder;
+	font-size: 24px;
+	margin-left: 4%;
+	color: lightgrey;
 	font-size: 16px;
 }
 	#eventDesc{

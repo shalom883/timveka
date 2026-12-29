@@ -1,9 +1,9 @@
+import http from 'http'
 import NodeID3 from 'node-id3'
 import path from 'path'
 import { fileURLToPath } from 'url'
 const __filename = fileURLToPath(import.meta.url)
-const __dirname = "/var/data/"
-import http from 'http'
+const __dirname = process.cwd()
 const bodyparser = import("body-parser")
 const mv = import("mv")
 const moveFile = import("move-file")
@@ -11,6 +11,7 @@ import {Server} from 'socket.io'
 const uri = "mongodb://localhost:27017"
 import upload from 'express-fileupload'
 import fetch from 'node-fetch'
+import fs from 'fs'
 import fs from 'fs'
 import cors from 'cors';
 import {spawn} from "child_process";
@@ -25,11 +26,11 @@ ffmpeg.setFfprobePath(ffprobeStatic.path);
 
 let disbursalPool = []
 
-async function compressUploadedVideo(uploadedFile, finalOutputPath) {
+async function compressUploadedVideo(uploadedFile, finalOutputPath,videoId) {
   // 1. Create a unique temporary file path in the OS temp folder
-  const tempId = crypto.randomBytes(16).toString('hex');
+  const tempId = `${videoId}-temp`;
   const ext = path.extname(uploadedFile.name) || '.mp4';
-  const tempInputPath = path.join(os.tmpdir(), `upload-${tempId}${ext}`);
+  const tempInputPath = path.join(__dirname+`/Temp Files/`, `upload-${tempId}${ext}`);
 
   try {
     // 2. Write the incoming buffer to the temp file
@@ -1420,7 +1421,7 @@ io.on("connection", (socket)=>{
 
 app.get("/", async(request,response)=>{
 	try{
-		let page = fs.createReadStream(__dirname+"index.html")
+		let page = fs.createReadStream(__dirname+"/index.html")
 		response.send(page)
 	}catch(error){
 		console.log(error)
@@ -1979,7 +1980,7 @@ app.post('/get-all-tracks', async(request,response)=>{
 	try{
 		
 		let data = request.body
-		
+		console.log(data)
 		let userId = data.userId
 		
 		let getTracks = await mongoClient.db("RewiredBeats").collection("MainData").findOne({"name":"track-data"})
@@ -3039,7 +3040,7 @@ app.post("/upload-event-artwork-small", async(request,response)=>{
 		
 		let file = request.files.file 
 		
-		let userId = request.params.id 
+		let userId = request.body.userId 
 		
 		let socketCheck = await checkIfSocketActive(userId)
 		
@@ -3049,11 +3050,10 @@ app.post("/upload-event-artwork-small", async(request,response)=>{
 			
 			file.mv(__dirname+`/Artwork/${artworkId}.png`,(error)=>{
 				if(error){
-					response.send(JSON.stringify({"status":"server-error"}))
-				}else{
-					response.send(JSON.stringify({"status":artworkId}))
+					console.log(error)
 				}
 			})
+			response.send(JSON.stringify({"status":"success"}))
 			
 		}else{
 			response.send(JSON.stringify({"status":"server-error"}))
@@ -3078,11 +3078,10 @@ app.post("/upload-event-artwork-large", async(request,response)=>{
 			
 			file.mv(__dirname+`/Artwork/${artworkId}.png`,(error)=>{
 				if(error){
-					response.send(JSON.stringify({"status":"server-error"}))
-				}else{
-					response.send(JSON.stringify({"status":artworkId}))
+					console.log(error)
 				}
 			})
+			response.send(JSON.stringify({"status":"success"}))
 		}else{
 			response.send(JSON.stringify({"status":"server-error","artworkId":artworkId}))
 		}
@@ -3093,13 +3092,23 @@ app.post("/upload-event-artwork-large", async(request,response)=>{
 	}
 })
 
+function generateVideoId(){
+	let output = "EVV-"
+	
+	for(var i=0; i<5; i++){
+		let digit = getRandomInt(9)
+		output += digit
+	}
+	
+	return output
+}
+
 app.post("/upload-event-promo-video",async(request,response)=>{
 	try{
 		
 		let file = request.files.file 
 		
 		let userId = request.body.userId
-		let event = JSON.parse(request.body.event)
 		
 		let socketCheck = await checkIfSocketActive(userId)
 		
@@ -3109,7 +3118,7 @@ app.post("/upload-event-promo-video",async(request,response)=>{
 			
 			const finalStoragePath = __dirname+`/Event Videos/${videoId}.mp4`
 			
-			await compressUploadedVideo(uploadedVideo, finalStoragePath);
+			file.mv(finalStoragePath)
 			
 			response.send(JSON.stringify({"status":"success","videoId":videoId}))
 			
