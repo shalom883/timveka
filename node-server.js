@@ -12,7 +12,6 @@ const uri = "mongodb://localhost:27017"
 import upload from 'express-fileupload'
 import fetch from 'node-fetch'
 import fs from 'fs'
-import fs from 'fs'
 import cors from 'cors';
 import {spawn} from "child_process";
 import dns from 'node:dns/promises'
